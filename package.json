@@ -1,0 +1,60 @@
+{
+  "private": true,
+  "name": "vanilla-email-tmpl",
+  "version": "1.0.0",
+  "description": "Starter template for HTML emails: Nunjucks, SCSS, CSS inlining, local preview",
+  "license": "MIT",
+  "author": {
+    "name": "Kovalenko Andrii",
+    "email": "hkovalenko9@gmail.com",
+    "url": "https://www.upwork.com/freelancers/akovalenko"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MrHidalgo/VanillaEmailTMPL.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:klaviyo": "vite --mode klaviyo",
+    "build": "node scripts/build.js",
+    "build:klaviyo": "node scripts/build.js --target klaviyo",
+    "publish:mark": "node scripts/build.js --target klaviyo --mark-published",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run format:check && npm test && npm run build && npm run build:klaviyo",
+    "prepare": "husky || true"
+  },
+  "lint-staged": {
+    "*.js": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md,yml,scss,css,html}": [
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "globals": "^17.15.1",
+    "husky": "^9.1.7",
+    "juice": "^12.2.9",
+    "lint-staged": "^17.7.1",
+    "liquidjs": "^10.31.1",
+    "nunjucks": "^3.2.4",
+    "prettier": "^3.10.3",
+    "sass": "^1.109.0",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}

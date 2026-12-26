@@ -1,0 +1,53 @@
+[% import "utilities/layout.njk" as layout %]
+[% import "utilities/elements.njk" as ui %]
+[#
+  row: one line of an order or a cart.
+  { title, url?, image, meta?, price, oldPrice?, quantity? }
+
+  It has no loop inside, so a platform's own loop can wrap it:
+    {% for item in event.items %}
+    [[ products.row({ title: '{{ item.title }}', … }) ]]
+    {% endfor %}
+#]
+[% macro row(props) %]
+<table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td width="88" valign="top" style="padding:16px 0;">
+[[ ui.picture({ src: props.image, alt: props.imageAlt, width: 88 }) ]]
+</td>
+<td valign="top" style="padding:16px 12px 16px 16px;">
+[% if props.url %]
+<p class="c-text c-text--strong"><a class="c-link--plain d-ink" href="[[ props.url | attr ]]" target="_blank">[[ props.title | rich ]]</a></p>
+[% else %]
+[[ ui.text({ value: props.title, strong: true }) ]]
+[% endif %]
+[% if props.meta %]
+[[ ui.text({ value: props.meta, mod: 'muted', small: true }) ]]
+[% endif %]
+[% if props.quantity %]
+[[ ui.text({ value: 'Qty: ' + props.quantity, mod: 'muted', small: true }) ]]
+[% endif %]
+</td>
+<td valign="top" align="right" style="padding:16px 0;white-space:nowrap;">
+[[ ui.text({ value: props.price, strong: true, align: 'right' }) ]]
+[% if props.oldPrice %]
+<p class="c-text c-text--small c-price-old d-muted" style="text-align:right;">[[ props.oldPrice | rich ]]</p>
+[% endif %]
+</td>
+</tr>
+</table>
+[% endmacro %]
+
+[# list: { title?, items: [row props], pt?, pb? } #]
+[% macro list(props) %]
+[% call layout.section({ name: 'product-list', pt: props.pt, pb: props.pb }) %]
+[% if props.title %]
+[[ ui.title({ value: props.title }) ]]
+[[ layout.spacer(12) ]]
+[% endif %]
+[% for item in props.items %]
+[% if not loop.first %][[ layout.divider() ]][% endif %]
+[[ row(item) ]]
+[% endfor %]
+[% endcall %]
+[% endmacro %]

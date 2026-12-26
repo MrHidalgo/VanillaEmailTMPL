@@ -1,0 +1,44 @@
+[#
+  Platform example: Klaviyo only (see "targets" in data.json).
+  The blocks are the same as in the static emails. Only the loop, the condition
+  and the values are written in the platform's own syntax.
+#]
+[% extends "layouts/base.njk" %]
+[% import "utilities/layout.njk" as layout %]
+[% import "utilities/elements.njk" as ui %]
+[% import "blocks/header.njk" as header %]
+[% import "blocks/text.njk" as text %]
+[% import "blocks/product-list.njk" as products %]
+[% import "blocks/cta.njk" as cta %]
+[% import "blocks/footer.njk" as footer %]
+
+[% set checkoutUrl = "{{ event.extra.checkout_url|default:'https://example.com/cart' }}" %]
+
+[% block content %]
+[[ header.header() ]]
+[[ text.text({
+  title: 'You left something behind',
+  level: 1,
+  paragraphs: ['Hi ' + vars.firstName + ', your cart is saved. Pick up where you left off.'],
+  pt: 16
+}) ]]
+
+[% call layout.section({ name: 'cart', pt: 0 }) %]
+{% for item in event.extra.line_items %}
+[[ layout.divider() ]]
+[[ products.row({
+  title: '{{ item.product.title|truncatechars:48 }}',
+  url: checkoutUrl,
+  image: '{{ item.product.image }}',
+  quantity: '{{ item.quantity|floatformat:0 }}',
+  price: '${{ item.line_price|floatformat:"2g" }}'
+}) ]]
+{% endfor %}
+{% if event.extra.free_shipping %}
+[[ ui.text({ value: 'Shipping is on us for this order.', mod: 'muted' }) ]]
+{% endif %}
+[% endcall %]
+
+[[ cta.cta({ value: 'Return to checkout', url: checkoutUrl, pt: 0 }) ]]
+[[ footer.footer() ]]
+[% endblock %]

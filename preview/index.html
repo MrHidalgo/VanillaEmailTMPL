@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Email preview</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./preview.css" />
+    <script type="module" src="./preview.js"></script>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <p class="sidebar__target">Target: <strong data-target></strong></p>
+      <nav aria-label="Emails" data-list></nav>
+      <section aria-labelledby="checks-title">
+        <h2 id="checks-title">Checks</h2>
+        <p data-size></p>
+        <ul class="issues" data-issues></ul>
+      </section>
+    </aside>
+
+    <main>
+      <header class="toolbar">
+        <div class="toolbar__meta">
+          <h1 data-subject></h1>
+          <p data-preheader></p>
+        </div>
+        <form class="toolbar__controls" data-controls>
+          <label>
+            Data
+            <select name="variant"></select>
+          </label>
+          <label>
+            Width
+            <select name="width">
+              <option value="700">Desktop, 700</option>
+              <option value="414">Phone, 414</option>
+              <option value="375">Phone, 375</option>
+              <option value="320">Phone, 320</option>
+            </select>
+          </label>
+          <label><input type="checkbox" name="dark" /> Dark mode</label>
+          <label><input type="checkbox" name="noimages" /> Images off</label>
+          <button type="button" data-copy>Copy HTML</button>
+        </form>
+      </header>
+      <p class="error" role="alert" data-error hidden></p>
+      <div class="stage">
+        <iframe title="Email" data-frame></iframe>
+      </div>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,91 @@
+// Stays in <style>. Rules need !important to win over the inlined styles.
+// Classes: m-* = phones, d-* = dark mode.
+@use 'theme:tokens' as t;
+
+:root {
+  color-scheme: light dark;
+  supported-color-schemes: light dark;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+}
+
+// iOS turns dates and addresses into blue links.
+a[x-apple-data-detectors] {
+  color: inherit !important;
+  text-decoration: none !important;
+}
+
+@media only screen and (max-width: #{t.$breakpoint}) {
+  .m-gutter {
+    padding-left: 20px !important;
+    padding-right: 20px !important;
+  }
+
+  // 20px minus half of COLUMN_GAP (utilities/layout.njk).
+  .m-gutter-columns {
+    padding-left: 8px !important;
+    padding-right: 8px !important;
+  }
+
+  .m-title {
+    font-size: 32px !important;
+    line-height: 38px !important;
+  }
+
+  .m-full {
+    width: 100% !important;
+  }
+
+  .m-stack {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .m-hide {
+    display: none !important;
+  }
+}
+
+@mixin dark-rules($prefix: '') {
+  #{$prefix}.d-page {
+    background-color: t.dark('page') !important;
+  }
+
+  #{$prefix}.d-surface {
+    background-color: t.dark('surface') !important;
+  }
+
+  #{$prefix}.d-tint {
+    background-color: t.dark('tint') !important;
+  }
+
+  #{$prefix}.d-ink {
+    color: t.dark('ink') !important;
+  }
+
+  #{$prefix}.d-muted {
+    color: t.dark('muted') !important;
+  }
+
+  #{$prefix}.d-link {
+    color: t.dark('link') !important;
+  }
+
+  #{$prefix}.d-border {
+    border-color: t.dark('border') !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  @include dark-rules;
+}
+
+// Outlook.com and the Outlook apps mark their dark mode with this attribute.
+@include dark-rules('[data-ogsc] ');

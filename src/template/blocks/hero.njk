@@ -1,0 +1,25 @@
+[% import "utilities/layout.njk" as layout %]
+[% import "utilities/elements.njk" as ui %]
+[#
+  hero: { title, text?, image?: { src, alt }, button?: { value, url } }
+  The image is a normal <img>, not a background: background images need VML
+  in Outlook and still fail there in some platforms.
+#]
+[% macro hero(props) %]
+[% if props.image %]
+[% call layout.section({ name: 'hero-image', py: 0, gutter: false }) %]
+[[ ui.picture({ src: props.image.src, alt: props.image.alt, width: theme.width, class: 'm-full' }) ]]
+[% endcall %]
+[% endif %]
+[% call layout.section({ name: 'hero', bg: 'brand', py: 44 }) %]
+[[ ui.title({ value: props.title, level: 1, size: 'xl', mod: 'on-brand' }) ]]
+[% if props.text %]
+[[ layout.spacer(16) ]]
+[[ ui.text({ value: props.text, mod: 'on-brand' }) ]]
+[% endif %]
+[% if props.button %]
+[[ layout.spacer(28) ]]
+[[ ui.button({ value: props.button.value, url: props.button.url, mod: 'accent' }) ]]
+[% endif %]
+[% endcall %]
+[% endmacro %]
