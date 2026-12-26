@@ -1,0 +1,151 @@
+// Everything here is moved into style="" attributes at build time.
+// Plain class selectors only: no :hover, no @media (those go to head.scss).
+@use 'theme:tokens' as t;
+
+// Outlook adds its own table spacing and line-height without the mso- rules.
+.c-table {
+  border-collapse: collapse;
+  mso-table-lspace: 0pt;
+  mso-table-rspace: 0pt;
+}
+
+.c-section {
+  max-width: t.$width;
+  margin: 0 auto;
+}
+
+.c-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border: 0;
+}
+
+// ── Typography ──────────────────────────────────────────────
+.c-title {
+  margin: 0;
+  font-family: t.$font-heading;
+  font-weight: normal;
+  color: t.color('ink');
+  mso-line-height-rule: exactly;
+}
+
+.c-title--xl {
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.c-title--l {
+  font-size: 28px;
+  line-height: 34px;
+}
+
+.c-title--s {
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.c-text {
+  margin: 0;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 25px;
+  color: t.color('ink');
+  mso-line-height-rule: exactly;
+}
+
+.c-text--muted {
+  color: t.color('muted');
+}
+
+.c-text--small {
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.c-text--strong {
+  font-weight: bold;
+}
+
+.c-text--on-brand {
+  color: t.color('onBrand');
+}
+
+.c-link {
+  color: t.color('brand');
+  text-decoration: underline;
+}
+
+.c-link--plain {
+  color: t.color('ink');
+  text-decoration: none;
+}
+
+.c-link--muted {
+  color: t.color('muted');
+}
+
+// ── Button ──────────────────────────────────────────────────
+.c-btn {
+  border-radius: 4px;
+  // Outlook ignores padding on links, so the cell carries it there.
+  mso-padding-alt: 15px 30px;
+}
+
+.c-btn__link {
+  display: inline-block;
+  padding: 15px 30px;
+  border-radius: 4px;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: bold;
+  text-align: center;
+  text-decoration: none;
+}
+
+.c-btn--brand {
+  background-color: t.color('brand');
+}
+
+.c-btn__link--brand {
+  color: t.color('onBrand');
+}
+
+.c-btn--accent {
+  background-color: t.color('accent');
+}
+
+.c-btn__link--accent {
+  color: t.color('ink');
+}
+
+// ── Blocks ──────────────────────────────────────────────────
+.c-logo {
+  font-family: t.$font-heading;
+  font-size: 26px;
+  line-height: 32px;
+  color: t.color('ink');
+  text-decoration: none;
+}
+
+.c-divider {
+  border-top: 1px solid t.color('border');
+  font-size: 0;
+  line-height: 0;
+}
+
+.c-coupon {
+  border: 2px dashed t.color('ink');
+  font-family: 'Courier New', Courier, monospace;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  color: t.color('ink');
+}
+
+.c-price-old {
+  color: t.color('muted');
+  text-decoration: line-through;
+}

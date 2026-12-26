@@ -1,0 +1,39 @@
+{
+  "brand": {
+    "name": "Mossgray",
+    "url": "https://example.com",
+    "address": "Mossgray Studio, 12 Example Street, Portland, OR 97201",
+    "supportEmail": "hello@example.com",
+    "socials": [
+      { "label": "Instagram", "url": "https://example.com/instagram" },
+      { "label": "Pinterest", "url": "https://example.com/pinterest" }
+    ]
+  },
+  "width": 600,
+  "gutter": 32,
+  "breakpoint": 600,
+  "colors": {
+    "page": "#E9EDF2",
+    "surface": "#FFFFFF",
+    "tint": "#F3F6FA",
+    "ink": "#141A24",
+    "muted": "#5A6474",
+    "border": "#D5DBE4",
+    "brand": "#1D3FBB",
+    "onBrand": "#FFFFFF",
+    "accent": "#F4C63D"
+  },
+  "dark": {
+    "page": "#0D1118",
+    "surface": "#171D27",
+    "tint": "#1F2733",
+    "ink": "#F1F4F8",
+    "muted": "#A9B3C2",
+    "border": "#323C4B",
+    "link": "#9DB4FF"
+  },
+  "fonts": {
+    "heading": "Georgia, 'Times New Roman', serif",
+    "body": "Arial, Helvetica, sans-serif"
+  }
+}
