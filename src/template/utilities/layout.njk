@@ -1,0 +1,91 @@
+[# Space between columns, px. Phones: see .m-gutter-columns in head.scss. #]
+[% set COLUMN_GAP = 24 %]
+
+[#
+  section: the frame every block is built with. Each one is self-contained
+  (width, background, Outlook wrapper), so it can be pasted into a platform's
+  block editor on its own.
+
+  [% call layout.section({ name: 'hero', bg: 'surface', py: 40 }) %] … [% endcall %]
+
+  name    block name: HTML comment and export file name
+  bg      key of theme.colors: surface (default), tint, page, brand, accent
+  pt, pb  vertical padding in px; py sets both. Default 32
+  gutter  false → content touches the edges (full-width images)
+          'columns' → narrower by COLUMN_GAP / 2, because columns() and inset()
+          add that half themselves
+  align   left (default) | center
+#]
+[% macro section(props) %]
+[% set bg = props.bg or 'surface' %]
+[% set py = props.py if props.py is defined else 32 %]
+[% set pt = props.pt if props.pt is defined else py %]
+[% set pb = props.pb if props.pb is defined else py %]
+[% set px = 0 if props.gutter === false else (theme.gutter - COLUMN_GAP / 2 if props.gutter == 'columns' else theme.gutter) %]
+[% set align = props.align or 'left' %]
+[% set darkClass = 'd-' + bg if bg in ['page', 'surface', 'tint'] else '' %]
+<!-- block: [[ props.name ]] -->
+<!--[if mso]><table role="presentation" align="center" width="[[ theme.width ]]" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<div class="c-section">
+<table role="presentation" class="c-table [[ darkClass ]]" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="[[ theme.colors[bg] ]]" style="background-color:[[ theme.colors[bg] ]];">
+<tr>
+<td align="[[ align ]]"[% if px %] class="[[ 'm-gutter-columns' if props.gutter == 'columns' else 'm-gutter' ]]"[% endif %] style="padding:[[ pt ]]px [[ px ]]px [[ pb ]]px;">
+[[ caller() ]]
+</td>
+</tr>
+</table>
+</div>
+<!--[if mso]></td></tr></table><![endif]-->
+<!-- /block: [[ props.name ]] -->
+[% endmacro %]
+
+[#
+  inset: puts a title in line with the columns under it.
+  Use inside a section with gutter: 'columns'.
+#]
+[% macro inset(content) %]
+<table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:0 [[ COLUMN_GAP / 2 ]]px;">[[ content ]]</td></tr></table>
+[% endmacro %]
+
+[#
+  columns: equal columns that stack on phones. Works without media queries too:
+  inline-block columns wrap on their own, Outlook gets a real table.
+  Use inside a section with gutter: 'columns'.
+
+  [[ layout.columns({ items: ['<p>…</p>', '<p>…</p>'] }) ]]
+
+  items  rendered HTML of each cell
+  count  columns per row, default items.length
+#]
+[% macro columns(props) %]
+[% set count = props.count or props.items.length %]
+[% set width = ((theme.width - theme.gutter * 2 + COLUMN_GAP) / count) | round(0, 'floor') %]
+[% for row in props.items | batch(count) %]
+<div style="font-size:0;text-align:left;">
+<!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><![endif]-->
+[% for item in row %]
+<!--[if mso]><td width="[[ width ]]" valign="top"><![endif]-->
+<div class="m-stack" style="display:inline-block;width:100%;max-width:[[ width ]]px;vertical-align:top;">
+<table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td align="left" style="padding:12px [[ COLUMN_GAP / 2 ]]px;">
+[[ item ]]
+</td>
+</tr>
+</table>
+</div>
+<!--[if mso]></td><![endif]-->
+[% endfor %]
+<!--[if mso]></tr></table><![endif]-->
+</div>
+[% endfor %]
+[% endmacro %]
+
+[# spacer: vertical gap in px. Margins between elements are unreliable. #]
+[% macro spacer(size) %]
+<div style="height:[[ size ]]px;font-size:[[ size ]]px;line-height:[[ size ]]px;mso-line-height-rule:exactly;">&nbsp;</div>
+[% endmacro %]
+
+[% macro divider() %]
+<table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="c-divider d-border">&nbsp;</td></tr></table>
+[% endmacro %]

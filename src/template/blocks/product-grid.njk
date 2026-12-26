@@ -1,0 +1,24 @@
+[% import "utilities/layout.njk" as layout %]
+[% import "utilities/elements.njk" as ui %]
+[#
+  product-grid: { title?, items: [{ title, url, image, imageAlt?, price, oldPrice? }], bg? }
+  Two per row, one on phones.
+#]
+[% macro card(item) %]
+<a href="[[ item.url | attr ]]" target="_blank" style="text-decoration:none;">[[ ui.picture({ src: item.image, alt: item.imageAlt or item.title, width: 256, class: 'm-full' }) ]]</a>
+[[ layout.spacer(14) ]]
+<p class="c-text c-text--strong"><a class="c-link--plain d-ink" href="[[ item.url | attr ]]" target="_blank">[[ item.title | rich ]]</a></p>
+<p class="c-text d-ink">[[ item.price | rich ]][% if item.oldPrice %] <span class="c-price-old d-muted">[[ item.oldPrice | rich ]]</span>[% endif %]</p>
+[% endmacro %]
+
+[% macro productGrid(props) %]
+[% set cells = [] %]
+[% for item in props.items %][% set cells = (cells.push(card(item)), cells) %][% endfor %]
+[% call layout.section({ name: 'product-grid', gutter: 'columns', bg: props.bg }) %]
+[% if props.title %]
+[[ layout.inset(ui.title({ value: props.title })) ]]
+[[ layout.spacer(12) ]]
+[% endif %]
+[[ layout.columns({ items: cells, count: 2 }) ]]
+[% endcall %]
+[% endmacro %]

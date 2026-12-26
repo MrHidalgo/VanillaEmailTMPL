@@ -1,0 +1,16 @@
+[% import "utilities/layout.njk" as layout %]
+[#
+  header: { logo?, logoWidth?, url? }
+  Without `logo` the brand name from theme.json is shown as text.
+#]
+[% macro header(props = {}) %]
+[% call layout.section({ name: 'header', py: 24, align: 'center' }) %]
+<a class="c-logo d-ink" href="[[ (props.url or theme.brand.url) | attr ]]" target="_blank">
+[% if props.logo %]
+<img src="[[ image(props.logo) | attr ]]" width="[[ props.logoWidth or 140 ]]" alt="[[ theme.brand.name | attr ]]" border="0" style="display:inline-block;border:0;">
+[% else %]
+[[ theme.brand.name | rich ]]
+[% endif %]
+</a>
+[% endcall %]
+[% endmacro %]

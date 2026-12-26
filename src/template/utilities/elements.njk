@@ -1,0 +1,34 @@
+[# Small elements shared by the blocks. #]
+
+[# title: { value, level: 1–3, size: xl | l | s, align, mod: on-brand } #]
+[% macro title(props) %]
+[% set tag = 'h' + (props.level or 2) %]
+[% set size = props.size or 'l' %]
+<[[ tag ]] class="c-title c-title--[[ size ]][% if size == 'xl' %] m-title[% endif %][% if props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</[[ tag ]]>
+[% endmacro %]
+
+[# text: { value, mod: muted | on-brand | on-accent, small, strong, align } #]
+[% macro text(props) %]
+<p class="c-text[% if props.mod == 'muted' %] c-text--muted d-muted[% elif props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %][% if props.small %] c-text--small[% endif %][% if props.strong %] c-text--strong[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</p>
+[% endmacro %]
+
+[#
+  picture: { src, alt, width, class }
+  src    file in src/images/ or a full URL / platform tag
+  width  display width in px; export the file at twice that size
+#]
+[% macro picture(props) %]
+<img class="c-image [[ props.class or '' ]]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="width:[[ props.width ]]px;">
+[% endmacro %]
+
+[# button: { value, url, mod: brand (default) | accent, align } #]
+[% macro button(props) %]
+[% set mod = props.mod or 'brand' %]
+<table role="presentation" align="[[ props.align or 'left' ]]" cellpadding="0" cellspacing="0" border="0">
+<tr>
+<td class="c-btn c-btn--[[ mod ]]" align="center" bgcolor="[[ theme.colors[mod] ]]">
+<a class="c-btn__link c-btn__link--[[ mod ]]" href="[[ props.url | attr ]]" target="_blank">[[ props.value | rich ]]</a>
+</td>
+</tr>
+</table>
+[% endmacro %]

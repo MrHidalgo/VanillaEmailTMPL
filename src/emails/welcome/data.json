@@ -1,0 +1,104 @@
+{
+  "subject": "Welcome to Mossgray",
+  "preheader": "Here is 10% off your first piece.",
+  "type": "marketing",
+  "data": {
+    "hero": {
+      "title": "Pottery for the table you actually use",
+      "text": "Thrown by hand, glazed in cobalt, and safe in the dishwasher.",
+      "image": {
+        "src": "hero.png",
+        "alt": "Two cobalt vases and a bowl on a shelf"
+      },
+      "button": {
+        "value": "Shop the collection",
+        "url": "https://example.com/shop"
+      }
+    },
+    "intro": "Thanks for joining us. We make a small range of cups, bowls and vases, and we fire a new batch every month. You will hear from us when one is ready.",
+    "coupon": {
+      "title": "10% off your first order",
+      "code": "WELCOME10",
+      "note": "Enter the code at checkout. Valid for 14 days."
+    },
+    "products": {
+      "title": "Start with these",
+      "items": [
+        {
+          "title": "Everyday Mug",
+          "url": "https://example.com/shop/mug",
+          "image": "mug.png",
+          "price": "$28.00"
+        },
+        {
+          "title": "Low Bowl",
+          "url": "https://example.com/shop/bowl",
+          "image": "bowl.png",
+          "price": "$34.00",
+          "oldPrice": "$42.00"
+        }
+      ]
+    },
+    "features": {
+      "items": [
+        {
+          "title": "Free shipping",
+          "text": "On orders over $75 within the US."
+        },
+        {
+          "title": "Breakage cover",
+          "text": "Arrived broken? We send a new one."
+        },
+        {
+          "title": "30-day returns",
+          "text": "Unused pieces, no questions asked."
+        }
+      ]
+    },
+    "testimonial": {
+      "quote": "“Sample quote. Replace it with a real customer review.”",
+      "author": "Customer name"
+    },
+    "cta": {
+      "title": "See the full range",
+      "value": "Browse all pottery",
+      "url": "https://example.com/shop"
+    },
+    "reason": "You are receiving this email because you signed up at example.com."
+  },
+  "variants": {
+    "long-names": {
+      "products": {
+        "title": "Start with these",
+        "items": [
+          {
+            "title": "Everyday Mug with Extra Large Handle, Cobalt Glaze, Set of Four in a Gift Box",
+            "url": "https://example.com/shop/mug",
+            "image": "mug.png",
+            "price": "$1,128.00",
+            "oldPrice": "$1,450.00"
+          },
+          {
+            "title": "Low Bowl",
+            "url": "https://example.com/shop/bowl",
+            "image": "bowl.png",
+            "price": "$34.00"
+          }
+        ]
+      }
+    },
+    "one-product": {
+      "products": {
+        "title": "Start with this one",
+        "items": [
+          {
+            "title": "Everyday Mug",
+            "url": "https://example.com/shop/mug",
+            "image": "mug.png",
+            "price": "$28.00"
+          }
+        ]
+      }
+    }
+  }
+}
