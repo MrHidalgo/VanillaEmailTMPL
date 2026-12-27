@@ -77,9 +77,6 @@ async function init() {
   }
 
   renderList(list, current);
-  $('[data-subject]').textContent = current.subject;
-  $('[data-preheader]').textContent = current.preheader;
-
   variant.replaceChildren(
     new Option('Default', ''),
     ...current.variants.map((name) => new Option(name, name))
@@ -98,6 +95,8 @@ async function init() {
     )}`
   );
   output = email.output;
+  $('[data-subject]').textContent = email.subject;
+  $('[data-preheader]').textContent = email.preheader;
   renderIssues(email);
   showError(
     email.previewError &&

@@ -1,0 +1,87 @@
+{
+  "data": {
+    "year": "2026",
+    "customer": {
+      "first_name": "Anna",
+      "name": "Anna Smith"
+    },
+    "links": {
+      "order": "https://example.com/orders/1042",
+      "unsubscribe": "#unsubscribe",
+      "preferences": "#preferences",
+      "browser": "#view-in-browser"
+    },
+    "order": {
+      "number": "1042",
+      "items": [
+        {
+          "title": "Everyday Mug",
+          "url": "https://example.com/shop/mug",
+          "image_url": "image:mug.png",
+          "details": "Cobalt",
+          "quantity": "2",
+          "price": "$56.00",
+          "old_price": ""
+        },
+        {
+          "title": "Low Bowl",
+          "url": "https://example.com/shop/bowl",
+          "image_url": "image:bowl.png",
+          "details": "Cobalt, 18 cm",
+          "quantity": "1",
+          "price": "$34.00",
+          "old_price": "$42.00"
+        }
+      ],
+      "subtotal": "$90.00",
+      "discount": "",
+      "shipping": "Free",
+      "total": "$90.00",
+      "address_line": "48 Sample Avenue",
+      "address_city": "Portland, OR 97201"
+    }
+  },
+  "variants": {
+    "one-item": {
+      "order": {
+        "items": [
+          {
+            "title": "Everyday Mug",
+            "url": "https://example.com/shop/mug",
+            "image_url": "image:mug.png",
+            "details": "Cobalt",
+            "quantity": "1",
+            "price": "$28.00",
+            "old_price": ""
+          }
+        ],
+        "subtotal": "$28.00",
+        "discount": "-$2.80",
+        "shipping": "$8.00",
+        "total": "$33.20"
+      }
+    },
+    "long-text": {
+      "customer": {
+        "name": "Alexandra-Victoria Featherstonehaugh-Cholmondeley"
+      },
+      "order": {
+        "number": "US-2026-000001042",
+        "items": [
+          {
+            "title": "Everyday Mug with Extra Large Handle & Saucer, Superkalifragilistisch Glaze, Set of Four",
+            "url": "https://example.com/shop/mug?set=4&glaze=cobalt",
+            "image_url": "image:mug.png",
+            "details": "Cobalt with an unglazed base and a hand-carved monogram",
+            "quantity": "12",
+            "price": "$11,280.00",
+            "old_price": "$14,500.00"
+          }
+        ],
+        "subtotal": "$11,280.00",
+        "total": "$11,280.00",
+        "address_line": "1234 Extraordinarily Long Boulevard Name, Building 56, Apartment 789"
+      }
+    }
+  }
+}
