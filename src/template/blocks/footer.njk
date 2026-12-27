@@ -1,12 +1,12 @@
 [% import "utilities/layout.njk" as layout %]
 [% import "utilities/elements.njk" as ui %]
 [#
-  footer: { reason?, marketing: true | false }
+  footer: { reason?, marketing: true | false, shared? }
   marketing: false → no unsubscribe link (receipts, password resets).
   Address and socials come from theme.json.
 #]
 [% macro footer(props = {}) %]
-[% call layout.section({ name: 'footer', bg: 'page', pt: 28 }) %]
+[% call layout.section({ name: 'footer', shared: props.shared, bg: 'page', pt: 28 }) %]
 <p class="c-text c-text--small d-muted">
 [% for social in theme.brand.socials %]
 <a class="c-link--muted d-muted" href="[[ social.url | attr ]]" target="_blank">[[ social.label | rich ]]</a>[% if not loop.last %] &nbsp;&nbsp; [% endif %]
@@ -17,10 +17,10 @@
 [% if props.reason %]
 [[ ui.text({ value: props.reason, mod: 'muted', small: true }) ]]
 [% endif %]
-[[ ui.text({ value: theme.brand.address, mod: 'muted', small: true }) ]]
+[[ ui.text({ value: '© ' + vars.year + ' ' + theme.brand.address, mod: 'muted', small: true }) ]]
 [% if props.marketing !== false %]
 [[ layout.spacer(14) ]]
-<p class="c-text c-text--small d-muted"><a class="c-link--muted d-muted" href="[[ vars.unsubscribeUrl ]]" target="_blank">Unsubscribe</a> &nbsp;&nbsp; <a class="c-link--muted d-muted" href="[[ vars.browserUrl ]]" target="_blank">View in browser</a></p>
+<p class="c-text c-text--small d-muted"><a class="c-link--muted d-muted" href="[[ vars.unsubscribeUrl ]]" target="_blank">Unsubscribe</a> &nbsp;&nbsp; <a class="c-link--muted d-muted" href="[[ vars.preferencesUrl ]]" target="_blank">Preferences</a> &nbsp;&nbsp; <a class="c-link--muted d-muted" href="[[ vars.browserUrl ]]" target="_blank">View in browser</a></p>
 [% endif %]
 [% endcall %]
 [% endmacro %]

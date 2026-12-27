@@ -1,0 +1,13 @@
+[#
+  when: content the platform shows only if the condition is true. Without a
+  condition the content is always there.
+
+  [[ tags.when('order.discount != ""', '…') ]]
+
+  For the server target compare with a value: `{% if order.discount %}` treats
+  an empty string differently in different template engines.
+#]
+[% macro when(condition, content) %]
+[% if condition %]{% if [[ condition ]] %}[% endif %][[ content ]][% if condition %]{% endif %}[% endif %]
+
+[% endmacro %]

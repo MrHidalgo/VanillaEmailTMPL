@@ -1,0 +1,29 @@
+[% import "utilities/layout.njk" as layout %]
+[% import "utilities/elements.njk" as ui %]
+[#
+  progress: { stages: ['Ordered', 'Packed', …], current }
+  current  number of the current stage, from 1. Three or four short words fit
+           a phone.
+#]
+[% macro progress(props) %]
+[% call layout.section({ name: 'progress', pt: 0, pb: 24 }) %]
+<table role="presentation" class="c-table c-table--fixed" width="100%" cellpadding="0" cellspacing="0" border="0">
+<tr>
+[% for stage in props.stages %]
+[% if not loop.first %]<td width="8" style="width:8px;font-size:0;line-height:6px;">&nbsp;</td>[% endif %]
+
+<td class="c-bar" height="6" bgcolor="[[ theme.colors.brand if loop.index <= props.current else theme.colors.border ]]">&nbsp;</td>
+[% endfor %]
+</tr>
+<tr>
+[% for stage in props.stages %]
+[% if not loop.first %]<td width="8" style="width:8px;font-size:0;">&nbsp;</td>[% endif %]
+
+<td align="left" valign="top" style="padding-top:8px;">
+[[ ui.text({ value: stage, small: true, strong: loop.index == props.current, mod: 'default' if loop.index <= props.current else 'muted' }) ]]
+</td>
+[% endfor %]
+</tr>
+</table>
+[% endcall %]
+[% endmacro %]

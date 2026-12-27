@@ -1,59 +1,7 @@
 {
-  "subject": "Your order #1042 is confirmed",
-  "preheader": "We are packing it now. You will get tracking within two days.",
+  "subject": "Your order #{{ order.number }} is confirmed",
+  "preheader": "We are packing it now. Total: {{ order.total }}.",
   "type": "transactional",
-  "data": {
-    "title": "Thanks, your order is in",
-    "intro": [
-      "Order #1042 is confirmed and we are packing it now. We will email you a tracking link within two working days."
-    ],
-    "items": [
-      {
-        "title": "Everyday Mug",
-        "url": "https://example.com/shop/mug",
-        "image": "mug.png",
-        "meta": "Cobalt",
-        "quantity": "2",
-        "price": "$56.00"
-      },
-      {
-        "title": "Low Bowl",
-        "url": "https://example.com/shop/bowl",
-        "image": "bowl.png",
-        "meta": "Cobalt, 18 cm",
-        "quantity": "1",
-        "price": "$34.00",
-        "oldPrice": "$42.00"
-      }
-    ],
-    "summary": {
-      "rows": [
-        { "label": "Subtotal", "value": "$90.00" },
-        { "label": "Shipping", "value": "Free" },
-        { "label": "Tax", "value": "$0.00" }
-      ],
-      "total": { "label": "Total", "value": "$90.00" }
-    },
-    "address": "Anna Smith<br>48 Sample Avenue<br>Portland, OR 97201",
-    "cta": {
-      "value": "View your order",
-      "url": "https://example.com/account/orders/1042",
-      "note": "Something wrong? Write to <a class=\"c-link d-link\" href=\"mailto:hello@example.com\">hello@example.com</a> before we ship."
-    }
-  },
-  "variants": {
-    "long-names": {
-      "items": [
-        {
-          "title": "Everyday Mug with Extra Large Handle, Cobalt Glaze, Set of Four in a Gift Box",
-          "url": "https://example.com/shop/mug",
-          "image": "mug.png",
-          "meta": "Cobalt with an unglazed base and a hand-carved monogram",
-          "quantity": "12",
-          "price": "$1,128.00",
-          "oldPrice": "$1,450.00"
-        }
-      ]
-    }
-  }
+  "targets": ["html", "server"],
+  "variants": ["long-text", "one-item"]
 }

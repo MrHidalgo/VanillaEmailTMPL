@@ -19,6 +19,25 @@
   max-width: 100%;
   height: auto;
   border: 0;
+  // The alt text, for clients that block images.
+  font-family: t.$font-body;
+  font-size: 14px;
+  line-height: 22px;
+  color: t.color('muted');
+}
+
+.c-phone-only {
+  display: none;
+  mso-hide: all;
+}
+
+// A long word in a product name must not push the price off the screen.
+.c-break {
+  word-break: break-word;
+}
+
+.c-nowrap {
+  white-space: nowrap;
 }
 
 // ── Typography ──────────────────────────────────────────────
@@ -142,10 +161,29 @@
   line-height: 30px;
   font-weight: bold;
   letter-spacing: 2px;
+  word-break: break-word;
   color: t.color('ink');
 }
 
 .c-price-old {
   color: t.color('muted');
   text-decoration: line-through;
+}
+
+.c-table--fixed {
+  table-layout: fixed;
+}
+
+.c-bar {
+  font-size: 0;
+  line-height: 6px;
+}
+
+.c-step-number {
+  border-radius: 20px;
+  font-family: t.$font-body;
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: bold;
+  color: t.color('ink');
 }
