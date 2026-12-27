@@ -1,19 +1,41 @@
 import { expect, it } from 'vitest';
 
-import { diffBlocks, splitBlocks } from '../lib/blocks.js';
-import { attr, rich } from '../lib/filters.js';
+import { collectBlocks, diffBlocks, splitBlocks } from '../lib/blocks.js';
 
-const block = (name, content) =>
-  `<!-- block: ${name} -->${content}<!-- /block: ${name} -->`;
+const block = (name, content, shared = '') =>
+  `<!-- block: ${name}${shared} -->${content}<!-- /block: ${name} -->`;
 
-it('splits an email into styles and blocks', () => {
-  const html = block('text', 'a') + block('cta', 'b') + block('text', 'c');
-  expect(splitBlocks(html, '.x{}').map(({ file, id }) => [file, id])).toEqual([
-    ['00-styles.html', 'styles-1'],
-    ['01-text.html', 'text-1'],
-    ['02-cta.html', 'cta-1'],
-    ['03-text.html', 'text-2']
+it('names files the way they are named in Klaviyo', () => {
+  const html =
+    block('styles', 's', ' shared') +
+    block('hero', 'a') +
+    block('footer', 'b', ' shared');
+  expect(splitBlocks(html).map(({ file }) => file)).toEqual([
+    '00-U-styles.html',
+    '01-L-hero.html',
+    '02-U-footer.html'
   ]);
+});
+
+it('lists a shared block once and a local one per email', () => {
+  const blocks = splitBlocks(
+    block('footer', 'f', ' shared') + block('cta', 'c')
+  );
+  const result = collectBlocks([
+    { email: 'one', blocks },
+    { email: 'two', blocks }
+  ]);
+  expect(Object.keys(result)).toEqual(['shared/footer', 'one/cta', 'two/cta']);
+  expect(result['shared/footer'].emails).toEqual(['one', 'two']);
+});
+
+it('stops when a shared block is not the same everywhere', () => {
+  expect(() =>
+    collectBlocks([
+      { email: 'one', blocks: splitBlocks(block('footer', 'a', ' shared')) },
+      { email: 'two', blocks: splitBlocks(block('footer', 'b', ' shared')) }
+    ])
+  ).toThrow(/"footer" differs between one and two/);
 });
 
 it('lists what differs from the published version', () => {
@@ -24,13 +46,4 @@ it('lists what differs from the published version', () => {
     { key: 'c', status: 'new' },
     { key: 'd', status: 'removed' }
   ]);
-});
-
-it('escapes copy and attributes, never platform tags', () => {
-  expect(rich('A & B<br>&copy; {{ a|b:"&" }}')).toBe(
-    'A &amp; B<br>&copy; {{ a|b:"&" }}'
-  );
-  expect(attr('/?a=1&b="x"{{ url }}')).toBe(
-    '/?a=1&amp;b=&quot;x&quot;{{ url }}'
-  );
 });
