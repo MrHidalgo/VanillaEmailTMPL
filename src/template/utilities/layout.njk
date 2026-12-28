@@ -1,3 +1,4 @@
+[% import "utilities/elements.njk" as ui %]
 [# Space between columns, px. Phones: see .m-gutter-columns in head.scss. #]
 [% set COLUMN_GAP = 24 %]
 
@@ -9,6 +10,8 @@
   [% call layout.section({ name: 'hero', bg: 'surface', py: 40 }) %] … [% endcall %]
 
   name    block name: HTML comment and export file name
+  shared  true → the same in every email: platforms with universal blocks
+          keep one copy. The build stops if it differs between emails
   bg      key of theme.colors: surface (default), tint, page, brand, accent
   pt, pb  vertical padding in px; py sets both. Default 32
   gutter  false → content touches the edges (full-width images)
@@ -23,8 +26,8 @@
 [% set pb = props.pb if props.pb is defined else py %]
 [% set px = 0 if props.gutter === false else (theme.gutter - COLUMN_GAP / 2 if props.gutter == 'columns' else theme.gutter) %]
 [% set align = props.align or 'left' %]
-[% set darkClass = 'd-' + bg if bg in ['page', 'surface', 'tint'] else '' %]
-<!-- block: [[ props.name ]] -->
+[% set darkClass = 'd-bg-' + bg if bg in ['page', 'surface', 'tint'] else '' %]
+<!-- block: [[ props.name ]][% if props.shared %] shared[% endif %] -->
 <!--[if mso]><table role="presentation" align="center" width="[[ theme.width ]]" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <div class="c-section">
 <table role="presentation" class="c-table [[ darkClass ]]" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="[[ theme.colors[bg] ]]" style="background-color:[[ theme.colors[bg] ]];">
@@ -79,6 +82,30 @@
 <!--[if mso]></tr></table><![endif]-->
 </div>
 [% endfor %]
+[% endmacro %]
+
+[#
+  media: picture beside text, one under the other on phones.
+
+  [% call layout.media({ image: { src, phoneSrc?, alt }, width: 220 }) %]
+  … text … [% endcall %]
+#]
+[% macro media(props) %]
+[% set gap = 24 %]
+[% set textWidth = theme.width - theme.gutter * 2 - props.width - gap %]
+<div style="font-size:0;text-align:left;">
+<!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="[[ props.width + gap ]]" valign="top"><![endif]-->
+<div class="m-stack" style="display:inline-block;width:100%;max-width:[[ props.width + gap ]]px;vertical-align:top;">
+[[ ui.picture({ src: props.image.src, phoneSrc: props.image.phoneSrc, alt: props.image.alt, width: props.width, class: 'm-full' }) ]]
+</div>
+<!--[if mso]></td><td width="[[ textWidth ]]" valign="top"><![endif]-->
+<div class="m-stack" style="display:inline-block;width:100%;max-width:[[ textWidth ]]px;vertical-align:top;">
+<table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="m-media-text" align="left" style="padding:0;">
+[[ caller() ]]
+</td></tr></table>
+</div>
+<!--[if mso]></td></tr></table><![endif]-->
+</div>
 [% endmacro %]
 
 [# spacer: vertical gap in px. Margins between elements are unreliable. #]

@@ -34,6 +34,8 @@
   },
   "fonts": {
     "heading": "Georgia, 'Times New Roman', serif",
-    "body": "Arial, Helvetica, sans-serif"
+    "body": "Arial, Helvetica, sans-serif",
+    "outlook": "Arial, sans-serif",
+    "url": ""
   }
 }

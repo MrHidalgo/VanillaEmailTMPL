@@ -13,13 +13,24 @@
 [% endmacro %]
 
 [#
-  picture: { src, alt, width, class }
-  src    file in src/images/ or a full URL / platform tag
-  width  display width in px; export the file at twice that size
+  picture: { src, alt, width, class, phoneSrc? }
+  src       file in src/images/ or a full URL / platform tag
+  width     display width in px; export the file at twice that size
+  phoneSrc  another crop for phones. Outlook on Windows never gets it
 #]
 [% macro picture(props) %]
-<img class="c-image [[ props.class or '' ]]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="width:[[ props.width ]]px;">
+<img class="c-image d-muted[% if props.phoneSrc %] m-hide[% endif %] [[ props.class or '' ]]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="width:[[ props.width ]]px;">
+[% if props.phoneSrc %]
+<!--[if !mso]><!-->
+<img class="c-image d-muted c-phone-only m-show" src="[[ image(props.phoneSrc) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]">
+<!--<![endif]-->
+[% endif %]
 [% endmacro %]
+
+[# nowrap: keeps a time, a price or a phone number on one line. #]
+[% macro nowrap(value) -%]
+<span class="c-nowrap">[[ value ]]</span>
+[%- endmacro %]
 
 [# button: { value, url, mod: brand (default) | accent, align } #]
 [% macro button(props) %]

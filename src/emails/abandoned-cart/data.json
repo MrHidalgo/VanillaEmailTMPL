@@ -3,43 +3,6 @@
   "preheader": "Your cart is saved.",
   "type": "marketing",
   "targets": ["klaviyo"],
-  "data": {
-    "event": {
-      "extra": {
-        "free_shipping": true,
-        "checkout_url": "https://example.com/checkout/42",
-        "line_items": [
-          {
-            "quantity": 2,
-            "line_price": 56,
-            "product": { "title": "Everyday Mug", "image": "/images/mug.png" }
-          },
-          {
-            "quantity": 1,
-            "line_price": 1750.85,
-            "product": {
-              "title": "Low Bowl with a Very Long Name That Has to Be Cut Somewhere",
-              "image": "/images/bowl.png"
-            }
-          }
-        ]
-      }
-    }
-  },
-  "variants": {
-    "one-item": {
-      "event": {
-        "extra": {
-          "checkout_url": "https://example.com/checkout/42",
-          "line_items": [
-            {
-              "quantity": 1,
-              "line_price": 28,
-              "product": { "title": "Everyday Mug", "image": "/images/mug.png" }
-            }
-          ]
-        }
-      }
-    }
-  }
+  "sample": "klaviyo-checkout",
+  "variants": ["one-item"]
 }

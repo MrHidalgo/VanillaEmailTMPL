@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="[[ email.lang or 'en' ]]" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
+<html lang="[[ lang ]]" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,21 +8,36 @@
 <meta name="color-scheme" content="light dark">
 <meta name="supported-color-schemes" content="light dark">
 <title>[[ email.subject | rich ]]</title>
-[# Outlook on Windows: render at 96 DPI so images keep their size. #]
+[#
+  "styles" is the only part of <head> that goes to a platform's block editor:
+  it must be the first block of every email there.
+  Outlook on Windows: 96 DPI keeps the size of images; the font rule stops it
+  from replacing a web font with Times New Roman.
+#]
+<!-- block: styles shared -->
 <!--[if mso]>
 <xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
+[% if theme.fonts.url %]
+<style>h1, h2, h3, p, a, td { font-family: [[ theme.fonts.outlook ]] !important; }</style>
+[% endif %]
 <![endif]-->
+[% if theme.fonts.url %]
+<!--[if !mso]><!-->
+<link rel="stylesheet" href="[[ theme.fonts.url | attr ]]">
+<!--<![endif]-->
+[% endif %]
 <style>
 /* head styles */
 </style>
+<!-- /block: styles -->
 </head>
-<body class="d-page" style="margin:0;padding:0;background-color:[[ theme.colors.page ]];">
+<body class="d-bg-page" style="margin:0;padding:0;background-color:[[ theme.colors.page ]];">
 <!-- Preheader: inbox preview text. The filler keeps body copy out of it. -->
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;opacity:0;mso-hide:all;">[[ email.preheader | rich ]][% for i in range(60) %]&#847;&zwnj;&nbsp;[% endfor %]</div>
-<div role="article" aria-roledescription="email" aria-label="[[ email.subject | attr ]]" lang="[[ email.lang or 'en' ]]">
-<table role="presentation" class="c-table d-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="[[ theme.colors.page ]]">
+<div role="article" aria-roledescription="email" aria-label="[[ email.subject | attr ]]" lang="[[ lang ]]">
+<table role="presentation" class="c-table d-bg-page" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="[[ theme.colors.page ]]">
 <tr>
-<td class="d-page" style="padding:24px 0;">
+<td class="d-bg-page" style="padding:24px 0;">
 [% block content %][% endblock %]
 </td>
 </tr>

@@ -1,17 +1,69 @@
+[#
+  Written once with neutral tags: `npm run build` fills them with the sample
+  data, `npm run build:server` keeps them for a backend.
+#]
 [% extends "layouts/base.njk" %]
+[% import "utilities/layout.njk" as layout %]
 [% import "blocks/header.njk" as header %]
 [% import "blocks/text.njk" as text %]
+[% import "blocks/progress.njk" as progress %]
 [% import "blocks/product-list.njk" as products %]
 [% import "blocks/summary.njk" as summary %]
+[% import "blocks/steps.njk" as steps %]
 [% import "blocks/cta.njk" as cta %]
 [% import "blocks/footer.njk" as footer %]
 
 [% block content %]
 [[ header.header() ]]
-[[ text.text({ title: data.title, level: 1, paragraphs: data.intro, pt: 16 }) ]]
-[[ products.list({ items: data.items, pt: 0, pb: 16 }) ]]
-[[ summary.summary(data.summary) ]]
-[[ text.text({ title: 'Shipping to', paragraphs: [data.address], pb: 0 }) ]]
-[[ cta.cta(data.cta) ]]
+[[ text.text({
+  title: 'Thanks, your order is in',
+  level: 1,
+  paragraphs: ['Order #{{ order.number }} is confirmed and we are packing it now.'],
+  pt: 16
+}) ]]
+[[ progress.progress({ stages: ['Ordered', 'Packed', 'Shipped', 'Delivered'], current: 1 }) ]]
+
+[% call layout.section({ name: 'order-items', pt: 0, pb: 16 }) %]
+{% for item in order.items %}
+[[ layout.divider() ]]
+[[ products.row({
+  title: '{{ item.title }}',
+  url: '{{ item.url }}',
+  image: '{{ item.image_url }}',
+  meta: '{{ item.details }}',
+  quantity: '{{ item.quantity }}',
+  price: '{{ item.price }}',
+  oldPrice: '{{ item.old_price }}',
+  oldPriceWhen: 'item.old_price != ""'
+}) ]]
+{% endfor %}
+[% endcall %]
+
+[[ summary.summary({
+  rows: [
+    { label: 'Subtotal', value: '{{ order.subtotal }}' },
+    { label: 'Discount', value: '{{ order.discount }}', when: 'order.discount != ""' },
+    { label: 'Shipping', value: '{{ order.shipping }}' }
+  ],
+  total: { label: 'Total', value: '{{ order.total }}' }
+}) ]]
+[[ steps.steps({
+  title: 'What happens next',
+  items: [
+    { title: 'We pack it', text: 'Within two working days.' },
+    { title: 'You get a tracking link', text: 'By email, as soon as the parcel leaves.' }
+  ]
+}) ]]
+[[ text.text({
+  title: 'Shipping to',
+  paragraphs: ['{{ customer.name }}<br>{{ order.address_line }}<br>{{ order.address_city }}'],
+  pt: 0,
+  pb: 0
+}) ]]
+[[ cta.cta({
+  value: 'View your order',
+  url: '{{ links.order }}',
+  note: 'Something wrong? Write to <a class="c-link d-link" href="mailto:' + theme.brand.supportEmail + '">' + theme.brand.supportEmail + '</a> before we ship.'
+}) ]]
 [[ footer.footer({ marketing: false }) ]]
 [% endblock %]

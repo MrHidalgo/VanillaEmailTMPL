@@ -22,7 +22,7 @@ const MIME = {
  * Dev server for the preview UI (preview/). Emails are rendered on every
  * request, so there is nothing to rebuild:
  *   /api/emails          list for the sidebar
- *   /api/email/<name>    { preview, output, issues, size }
+ *   /api/email/<name>    { preview, output, subject, preheader, issues, size }
  *   /images/<file>       src/images
  */
 function emailPreview(targetName) {
@@ -31,30 +31,27 @@ function emailPreview(targetName) {
   const routes = {
     list: () => ({
       target: target.name,
-      emails: listEmails(target.name).map(
-        ({ name, subject, preheader, type, variants }) => ({
-          name,
-          subject,
-          preheader,
-          type,
-          variants: Object.keys(variants)
-        })
-      )
+      emails: listEmails(target.name).map(({ name, variants }) => ({
+        name,
+        variants
+      }))
     }),
     email(name, variant) {
       const email = loadEmail(name);
-      const { html: output } = renderEmail(email, { target, variant });
+      const { html: output, ...meta } = renderEmail(email, { target, variant });
       const result = {
+        ...meta,
         output,
         issues: checkEmail(output, email, target),
         size: Buffer.byteLength(output)
       };
       try {
-        result.preview = renderEmail(email, {
+        const { html: preview, ...filled } = renderEmail(email, {
           target,
           variant,
           mode: 'preview'
-        }).html;
+        });
+        Object.assign(result, filled, { preview });
       } catch (error) {
         // The export is still valid: only the local engine failed.
         result.previewError = error.message;
@@ -112,6 +109,6 @@ function emailPreview(targetName) {
 export default defineConfig(({ mode }) => ({
   root: 'preview',
   server: { open: true },
-  // `vite --mode klaviyo` previews another target without editing the config.
+  // `vite --mode server` previews another target without editing the config.
   plugins: [emailPreview(mode === 'development' ? config.target : mode)]
 }));

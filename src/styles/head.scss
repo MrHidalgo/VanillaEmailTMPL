@@ -48,34 +48,46 @@ a[x-apple-data-detectors] {
     max-width: 100% !important;
   }
 
+  .m-media-text {
+    padding-top: 20px !important;
+  }
+
+  // The other half of .m-hide: a picture with its own crop for phones.
+  .m-show {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  // 12 characters fit from 320px, a longer code wraps.
+  .m-code {
+    font-size: 20px !important;
+    line-height: 28px !important;
+    letter-spacing: 1px !important;
+  }
+
   .m-hide {
     display: none !important;
   }
 }
 
-@mixin dark-rules($prefix: '') {
-  #{$prefix}.d-page {
-    background-color: t.dark('page') !important;
-  }
+// Every name must be in `dark` in theme.json.
+$dark-backgrounds: ('page', 'surface', 'tint');
+$dark-texts: ('ink', 'muted', 'link');
 
-  #{$prefix}.d-surface {
-    background-color: t.dark('surface') !important;
+@mixin dark-backgrounds($prefix: '') {
+  @each $name in $dark-backgrounds {
+    #{$prefix}.d-bg-#{$name} {
+      background-color: t.dark($name) !important;
+    }
   }
+}
 
-  #{$prefix}.d-tint {
-    background-color: t.dark('tint') !important;
-  }
-
-  #{$prefix}.d-ink {
-    color: t.dark('ink') !important;
-  }
-
-  #{$prefix}.d-muted {
-    color: t.dark('muted') !important;
-  }
-
-  #{$prefix}.d-link {
-    color: t.dark('link') !important;
+@mixin dark-texts($prefix: '') {
+  @each $name in $dark-texts {
+    #{$prefix}.d-#{$name} {
+      color: t.dark($name) !important;
+    }
   }
 
   #{$prefix}.d-border {
@@ -84,8 +96,11 @@ a[x-apple-data-detectors] {
 }
 
 @media (prefers-color-scheme: dark) {
-  @include dark-rules;
+  @include dark-backgrounds;
+  @include dark-texts;
 }
 
-// Outlook.com and the Outlook apps mark their dark mode with this attribute.
-@include dark-rules('[data-ogsc] ');
+// Outlook.com and the Outlook apps mark recoloured text with data-ogsc and
+// recoloured backgrounds with data-ogsb.
+@include dark-backgrounds('[data-ogsb] ');
+@include dark-texts('[data-ogsc] ');

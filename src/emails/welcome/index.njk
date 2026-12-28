@@ -4,6 +4,7 @@
 [% import "blocks/text.njk" as text %]
 [% import "blocks/coupon.njk" as coupon %]
 [% import "blocks/product-grid.njk" as grid %]
+[% import "blocks/media.njk" as media %]
 [% import "blocks/features.njk" as features %]
 [% import "blocks/testimonial.njk" as testimonial %]
 [% import "blocks/cta.njk" as cta %]
@@ -11,12 +12,55 @@
 
 [% block content %]
 [[ header.header() ]]
-[[ hero.hero(data.hero) ]]
-[[ text.text({ paragraphs: ['Hi ' + vars.firstName + ',', data.intro] }) ]]
-[[ coupon.coupon(data.coupon) ]]
-[[ grid.productGrid(data.products) ]]
-[[ features.features(data.features) ]]
-[[ testimonial.testimonial(data.testimonial) ]]
-[[ cta.cta(data.cta) ]]
-[[ footer.footer({ reason: data.reason }) ]]
+[[ hero.hero({
+  title: 'Pottery for the table you actually use',
+  text: 'Thrown by hand, glazed in cobalt, and safe in the dishwasher.',
+  image: {
+    src: 'hero.png',
+    phoneSrc: 'hero-phone.png',
+    alt: 'Two vases and a cobalt bowl on a shelf'
+  },
+  button: { value: 'Shop the collection', url: 'https://example.com/shop' }
+}) ]]
+[[ text.text({
+  paragraphs: [
+    'Hi ' + vars.firstName + ',',
+    'Thanks for joining us. We make a small range of cups, bowls and vases, and we fire a new batch every month. You will hear from us when one is ready.'
+  ]
+}) ]]
+[[ coupon.coupon({
+  title: '10% off your first order',
+  code: 'WELCOME10',
+  note: 'Enter the code at checkout. Valid for 14 days.'
+}) ]]
+[[ grid.productGrid({
+  title: 'Start with these',
+  items: [
+    { title: 'Everyday Mug', url: 'https://example.com/shop/mug', image: 'mug.png', price: '$28.00' },
+    { title: 'Low Bowl', url: 'https://example.com/shop/bowl', image: 'bowl.png', price: '$34.00', oldPrice: '$42.00' }
+  ]
+}) ]]
+[[ features.features({
+  items: [
+    { title: 'Free shipping', text: 'On orders over $75 within the US.' },
+    { title: 'Breakage cover', text: 'Arrived broken? We send a new one.' },
+    { title: '30-day returns', text: 'Unused pieces, no questions asked.' }
+  ]
+}) ]]
+[[ media.media({
+  title: 'One glaze, mixed here',
+  text: 'Every piece gets the same cobalt glaze, so a bowl bought next year still matches the mug you order today.',
+  image: { src: 'bowl.png', alt: '' }
+}) ]]
+[[ testimonial.testimonial({
+  quote: '[ Verified customer review, up to 25 words ]',
+  author: 'Customer name',
+  bg: 'tint'
+}) ]]
+[[ cta.cta({
+  title: 'See the full range',
+  value: 'Browse all pottery',
+  url: 'https://example.com/shop'
+}) ]]
+[[ footer.footer({ reason: 'You are receiving this email because you signed up at example.com.' }) ]]
 [% endblock %]

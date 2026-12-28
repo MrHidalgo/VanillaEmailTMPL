@@ -19,6 +19,7 @@ it.each([
   ['build tags', '<p>[[ title ]]</p>', 'Build-time tags'],
   ['platform tags in static HTML', '<p>{{ name }}</p>', 'Platform tags'],
   ['printed undefined', '<p>undefined</p>', 'Empty value'],
+  ['a text placeholder', '<p>[ Review, 25 words ]</p>', 'Placeholder text'],
   ['flexbox', '<p style="display: flex">x</p>', 'flex/grid'],
   ['size', 'x'.repeat(GMAIL_LIMIT + 1), 'Gmail clips']
 ])('reports %s', (_name, html, expected) => {

@@ -1,6 +1,9 @@
 [% import "utilities/layout.njk" as layout %]
 [% import "utilities/elements.njk" as ui %]
-[# summary: order totals. { rows: [{ label, value }], total: { label, value } } #]
+[% import "utilities/tags.njk" as tags %]
+[# summary: order totals. `when` is a condition for the platform.
+  { rows: [{ label, value, when? }], total: { label, value } }
+#]
 [% macro line(props, strong) %]
 <tr>
 <td style="padding:5px 0;">[[ ui.text({ value: props.label, strong: strong, mod: 'default' if strong else 'muted' }) ]]</td>
@@ -12,7 +15,7 @@
 [% call layout.section({ name: 'summary', bg: 'tint', py: 24 }) %]
 <table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0">
 [% for item in props.rows %]
-[[ line(item, false) ]]
+[[ tags.when(item.when, line(item, false)) ]]
 [% endfor %]
 [[ line(props.total, true) ]]
 </table>
