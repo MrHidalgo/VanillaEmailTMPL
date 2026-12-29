@@ -20,6 +20,11 @@ export default {
   // "[ Any text in spaced brackets ]" is always reported.
   placeholders: [],
 
+  // Features to use although Gmail, Apple Mail or Outlook don't support them:
+  //   { 'box-shadow': 'Decoration, the card also has a border' }
+  // The name is the one from the build error, the reason is for your team.
+  allowedFeatures: {},
+
   // Project-specific variables, or overrides of the target's own ones:
   //   city: { output: "{{ person|lookup:'City' }}", preview: 'Auckland' }
   // `output` goes to the export, `preview` (optional) is shown locally.
