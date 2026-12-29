@@ -7,7 +7,7 @@ import { defineConfig } from 'vite';
 import config from './email.config.js';
 import { checkEmail } from './lib/checks.js';
 import { listEmails, loadEmail } from './lib/emails.js';
-import { IMAGES, SRC } from './lib/paths.js';
+import { IMAGES, ROOT, SRC } from './lib/paths.js';
 import { renderEmail } from './lib/render.js';
 import { getTarget } from './lib/targets/index.js';
 
@@ -108,7 +108,8 @@ function emailPreview(targetName) {
 
 export default defineConfig(({ mode }) => ({
   root: 'preview',
-  server: { open: true },
+  // preview/ imports lib/clients.js.
+  server: { open: true, fs: { allow: [ROOT] } },
   // `vite --mode server` previews another target without editing the config.
   plugins: [emailPreview(mode === 'development' ? config.target : mode)]
 }));
