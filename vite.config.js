@@ -31,7 +31,7 @@ function emailPreview(targetName) {
   const routes = {
     list: () => ({
       target: target.name,
-      emails: listEmails(target.name).map(({ name, variants }) => ({
+      emails: listEmails(target).map(({ name, variants }) => ({
         name,
         variants
       }))

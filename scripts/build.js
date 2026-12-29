@@ -1,5 +1,4 @@
 import {
-  copyFileSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -10,12 +9,15 @@ import {
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { zipSync } from 'fflate';
+
 import { collectBlocks, diffBlocks, splitBlocks } from '../lib/blocks.js';
-import { checkEmail } from '../lib/checks.js';
+import { checkEmail, error } from '../lib/checks.js';
 import { listEmails } from '../lib/emails.js';
 import { findImages } from '../lib/images.js';
 import { DIST, IMAGES, ROOT } from '../lib/paths.js';
 import { renderEmail } from '../lib/render.js';
+import { getSyntax } from '../lib/syntax/index.js';
 import { getTarget } from '../lib/targets/index.js';
 
 const { values: args } = parseArgs({
@@ -35,7 +37,6 @@ const available = readdirSync(IMAGES);
 
 const manifest = [];
 const exported = [];
-const images = new Set();
 let failed = false;
 
 function write(file, content) {
@@ -43,28 +44,64 @@ function write(file, content) {
   writeFileSync(file, content);
 }
 
+const toKb = (bytes) => `${(bytes / 1024).toFixed(1)} KB`;
+
 const toJson = (value) => `${JSON.stringify(value, null, 2)}\n`;
+
+/** One HTML file and its images side by side. */
+function createZip(name, html, files) {
+  return zipSync(
+    { [`${name}.html`]: Buffer.from(html), ...Object.fromEntries(files) },
+    // A fixed date keeps the archive identical while the email is unchanged.
+    { mtime: new Date('2026-01-01T00:00:00') }
+  );
+}
 
 function buildEmail(email, variant) {
   const { html, subject, preheader } = renderEmail(email, { target, variant });
   const name = [email.name, variant].filter(Boolean).join('--');
-  const { found, missing } = findImages(html, available);
+  const { found, missing } = findImages(
+    html,
+    available,
+    getSyntax(email, target).tag
+  );
+  const files = found.map((file) => [
+    file,
+    readFileSync(path.join(IMAGES, file))
+  ]);
   const issues = [
     ...checkEmail(html, email, target),
-    ...missing.map((file) => ({
-      level: 'error',
-      message: `Image not found in src/images: ${file}`
-    }))
+    ...missing.map((file) => error(`Image not found in src/images: ${file}`))
   ];
 
-  write(path.join(outDir, `${name}.html`), html);
-  found.forEach((file) => images.add(file));
-  manifest.push({ file: `${name}.html`, subject, preheader, type: email.type });
+  let size = toKb(Buffer.byteLength(html));
+
+  if (target.zip) {
+    const zip = createZip(name, html, files);
+    write(path.join(outDir, `${name}.zip`), zip);
+    size += `, zip ${toKb(zip.length)}`;
+    if (zip.length > target.zip.limit) {
+      issues.push(
+        error(`ZIP is ${toKb(zip.length)}, limit ${toKb(target.zip.limit)}`)
+      );
+    }
+  } else {
+    write(path.join(outDir, `${name}.html`), html);
+    for (const [file, content] of files) {
+      write(path.join(outDir, 'images', file), content);
+    }
+  }
+  manifest.push({
+    file: `${name}.${target.zip ? 'zip' : 'html'}`,
+    subject,
+    preheader,
+    type: email.type
+  });
   if (target.exportBlocks) {
     exported.push({ email: email.name, blocks: splitBlocks(html) });
   }
 
-  console.log(`  ${name}  ${(Buffer.byteLength(html) / 1024).toFixed(1)} KB`);
+  console.log(`  ${name}  ${size}`);
   for (const { level, message } of issues) {
     console.log(`    ${level === 'error' ? '✖' : '!'} ${message}`);
   }
@@ -122,9 +159,8 @@ function exportBlocks() {
 
 console.log(`\nTarget: ${target.name}\n`);
 rmSync(outDir, { recursive: true, force: true });
-mkdirSync(path.join(outDir, 'images'), { recursive: true });
 
-for (const email of listEmails(target.name)) {
+for (const email of listEmails(target)) {
   buildEmail(email);
   // Templates with tags are the same for every variant.
   if (args.variants && !target.platformTags) {
@@ -132,9 +168,6 @@ for (const email of listEmails(target.name)) {
   }
 }
 
-for (const file of images) {
-  copyFileSync(path.join(IMAGES, file), path.join(outDir, 'images', file));
-}
 // Subjects contain tags too, so the server takes them from here.
 write(path.join(outDir, 'manifest.json'), toJson(manifest));
 

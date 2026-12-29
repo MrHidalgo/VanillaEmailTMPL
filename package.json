@@ -21,9 +21,11 @@
     "dev": "vite",
     "dev:server": "vite --mode server",
     "dev:klaviyo": "vite --mode klaviyo",
+    "dev:mailchimp": "vite --mode mailchimp",
     "build": "node scripts/build.js",
     "build:server": "node scripts/build.js --target server",
     "build:klaviyo": "node scripts/build.js --target klaviyo",
+    "build:mailchimp": "node scripts/build.js --target mailchimp",
     "publish:mark": "node scripts/build.js --target klaviyo --mark-published",
     "check:width": "node scripts/check-width.js",
     "lint": "eslint .",
@@ -32,7 +34,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "check": "npm run lint && npm run format:check && npm test && npm run build && npm run build:server && npm run build:klaviyo && npm run check:width",
+    "check": "npm run lint && npm run format:check && npm test && npm run build && npm run build:server && npm run build:klaviyo && npm run build:mailchimp && npm run check:width",
     "prepare": "husky || true"
   },
   "lint-staged": {
@@ -46,9 +48,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "cheerio": "^1.2.0",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-simple-import-sort": "^14.0.0",
+    "fflate": "^0.8.4",
     "globals": "^17.15.1",
     "husky": "^9.1.7",
     "juice": "^12.2.9",

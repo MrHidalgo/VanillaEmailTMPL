@@ -14,6 +14,8 @@
           keep one copy. The build stops if it differs between emails
   bg      key of theme.colors: surface (default), tint, page, brand, accent
   pt, pb  vertical padding in px; py sets both. Default 32
+  mpt, mpb  the same on phones: 0, 16, 24, 32 or 40. Default: as on desktop
+  hideable  true → people can switch the block off in the platform's editor
   gutter  false → content touches the edges (full-width images)
           'columns' → narrower by COLUMN_GAP / 2, because columns() and inset()
           add that half themselves
@@ -27,12 +29,19 @@
 [% set px = 0 if props.gutter === false else (theme.gutter - COLUMN_GAP / 2 if props.gutter == 'columns' else theme.gutter) %]
 [% set align = props.align or 'left' %]
 [% set darkClass = 'd-bg-' + bg if bg in ['page', 'surface', 'tint'] else '' %]
+[% set hide = zone('hide', props.hideable) %]
+[% if hide %]<div[[ hide ]]>[% endif %]
+
 <!-- block: [[ props.name ]][% if props.shared %] shared[% endif %] -->
 <!--[if mso]><table role="presentation" align="center" width="[[ theme.width ]]" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <div class="c-section">
 <table role="presentation" class="c-table [[ darkClass ]]" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="[[ theme.colors[bg] ]]" style="background-color:[[ theme.colors[bg] ]];">
 <tr>
-<td align="[[ align ]]"[% if px %] class="[[ 'm-gutter-columns' if props.gutter == 'columns' else 'm-gutter' ]]"[% endif %] style="padding:[[ pt ]]px [[ px ]]px [[ pb ]]px;">
+[% set phone = [] %]
+[% if px %][% set phone = phone.concat('m-gutter-columns' if props.gutter == 'columns' else 'm-gutter') %][% endif %]
+[% if props.mpt is defined %][% set phone = phone.concat('m-pt-' + props.mpt) %][% endif %]
+[% if props.mpb is defined %][% set phone = phone.concat('m-pb-' + props.mpb) %][% endif %]
+<td align="[[ align ]]"[% if phone.length %] class="[[ phone | join(' ') ]]"[% endif %] style="padding:[[ pt ]]px [[ px ]]px [[ pb ]]px;">
 [[ caller() ]]
 </td>
 </tr>
@@ -40,6 +49,8 @@
 </div>
 <!--[if mso]></td></tr></table><![endif]-->
 <!-- /block: [[ props.name ]] -->
+[% if hide %]</div>[% endif %]
+
 [% endmacro %]
 
 [#
@@ -89,6 +100,8 @@
 
   [% call layout.media({ image: { src, phoneSrc?, alt }, width: 220 }) %]
   … text … [% endcall %]
+
+  image.edit  see ui.picture()
 #]
 [% macro media(props) %]
 [% set gap = 24 %]
@@ -96,7 +109,7 @@
 <div style="font-size:0;text-align:left;">
 <!--[if mso]><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="[[ props.width + gap ]]" valign="top"><![endif]-->
 <div class="m-stack" style="display:inline-block;width:100%;max-width:[[ props.width + gap ]]px;vertical-align:top;">
-[[ ui.picture({ src: props.image.src, phoneSrc: props.image.phoneSrc, alt: props.image.alt, width: props.width, class: 'm-full' }) ]]
+[[ ui.picture({ src: props.image.src, phoneSrc: props.image.phoneSrc, alt: props.image.alt, edit: props.image.edit, width: props.width, class: 'm-full' }) ]]
 </div>
 <!--[if mso]></td><td width="[[ textWidth ]]" valign="top"><![endif]-->
 <div class="m-stack" style="display:inline-block;width:100%;max-width:[[ textWidth ]]px;vertical-align:top;">

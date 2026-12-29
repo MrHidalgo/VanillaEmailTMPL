@@ -2,7 +2,6 @@
   "subject": "You left something behind",
   "preheader": "Your cart is saved.",
   "type": "marketing",
-  "targets": ["klaviyo"],
-  "sample": "klaviyo-checkout",
+  "syntax": "klaviyo",
   "variants": ["one-item"]
 }

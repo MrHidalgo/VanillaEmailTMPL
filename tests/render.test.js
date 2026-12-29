@@ -4,17 +4,19 @@ import { splitBlocks } from '../lib/blocks.js';
 import { checkEmail } from '../lib/checks.js';
 import { listEmails, loadEmail } from '../lib/emails.js';
 import { renderEmail } from '../lib/render.js';
+import { syntaxes } from '../lib/syntax/index.js';
 import { getTarget, targetNames } from '../lib/targets/index.js';
 
 const html = getTarget('html');
 const server = getTarget('server');
 const klaviyo = getTarget('klaviyo');
+const mailchimp = getTarget('mailchimp');
 const render = (name, target, options) =>
   renderEmail(loadEmail(name), { target, ...options });
 
 describe.each(targetNames)('every email, %s target', (targetName) => {
   const target = getTarget(targetName);
-  const cases = listEmails(targetName).flatMap((email) =>
+  const cases = listEmails(target).flatMap((email) =>
     [undefined, ...email.variants].map((variant) => [
       email.name,
       variant ?? 'default',
@@ -34,7 +36,7 @@ describe.each(targetNames)('every email, %s target', (targetName) => {
   it.each(cases)('%s (%s) previews', (_name, _label, email, variant) => {
     const preview = renderEmail(email, { target, variant, mode: 'preview' });
     expect(Object.values(preview).join('\n')).not.toMatch(
-      /\{\{|\{%|NaN|undefined|\[object/
+      /\{\{|\{%|\*\||NaN|undefined|\[object/
     );
   });
 });
@@ -51,10 +53,13 @@ describe('html target', () => {
     expect(render('welcome', html).html).toContain('Hi there,');
   });
 
-  it('skips emails written for another platform', () => {
-    const names = listEmails('html').map(({ name }) => name);
-    expect(names).not.toContain('abandoned-cart');
-  });
+  it.each(['order-confirmation', 'abandoned-cart', 'class-reminder'])(
+    'fills %s, whatever syntax it is written in',
+    (name) => {
+      const { html: output } = render(name, html);
+      expect(output).not.toMatch(/\{\{|\{%|\*\||\smc:/);
+    }
+  );
 
   it('follows the conditions in the sample data', () => {
     const variant = { variant: 'one-item' };
@@ -103,8 +108,79 @@ describe('klaviyo target', () => {
     ["{% coupon_code 'SAMPLE' %}", 'SAMPLE-A1B2C3']
   ])('previews %s', (template, expected) => {
     const data = { list: [1, 2, 3, 4], event: { $value: 4001, empty: [] } };
-    expect(klaviyo.fill(template, data)).toBe(expected);
+    expect(syntaxes.klaviyo.fillHtml(template, data)).toBe(expected);
   });
+});
+
+describe('mailchimp target', () => {
+  it('keeps merge tags and marks the editable areas', () => {
+    const { html: output, subject } = render('class-reminder', mailchimp);
+    expect(output).toContain('See you on *|CDATE|*');
+    expect(output).toContain('<title>*|MC:SUBJECT|*</title>');
+    expect(output).toContain('mc:edit="prepare_1_title"');
+    expect(output).toContain('mc:repeatable="prepare_row"');
+    expect(output).toContain('*|LIST:ADDRESSLINE|*');
+    expect(output).not.toContain('__TAG');
+    expect(subject).toBe('Your pottery class: *|CDATE|*');
+  });
+
+  it('puts images next to the HTML and lets people hide blocks', () => {
+    const { html: output } = render('welcome', mailchimp);
+    expect(output).toContain('src="bowl.png"');
+    expect(output).toContain('<div mc:hideable');
+  });
+
+  it('marks nothing in the header and footer', () => {
+    const { html: output } = render('welcome', mailchimp);
+    for (const name of ['header', 'footer']) {
+      const [, block] = output.split(new RegExp(`<!-- /?${name} -->`));
+      expect(block).toContain('<table');
+      expect(block).not.toContain('mc:');
+    }
+  });
+});
+
+describe('platforms stay apart', () => {
+  it.each([
+    ['server', ['order-confirmation', 'welcome']],
+    ['klaviyo', ['abandoned-cart', 'welcome']],
+    ['mailchimp', ['class-reminder', 'welcome']]
+  ])('%s gets its own emails and the ones without tags', (name, expected) => {
+    const emails = listEmails(getTarget(name));
+    expect(emails.map((email) => email.name)).toEqual(expected);
+  });
+
+  it.each([
+    ['server', '*|FNAME|*'],
+    ['klaviyo', '*|FNAME|*'],
+    ['mailchimp', '{{ first_name }}'],
+    ['mailchimp', '{% unsubscribe_link %}'],
+    ['server', '<p mc:edit="a">x</p>'],
+    ['html', '{{ first_name }}'],
+    ['html', '*|FNAME|*']
+  ])('%s rejects %s', (name, source) => {
+    const email = { type: 'transactional', subject: '', preheader: '' };
+    const messages = checkEmail(source, email, getTarget(name)).map(
+      ({ message }) => message
+    );
+    expect(messages.join()).toContain(`the ${name} target can't use`);
+  });
+
+  it('gives every target the same variables', () => {
+    const names = targetNames.map((name) =>
+      Object.keys(getTarget(name).vars).sort()
+    );
+    names.forEach((list) => expect(list).toEqual(names[0]));
+  });
+});
+
+it.each([
+  [server, 'order-confirmation', '{{ order.totl }}'],
+  [mailchimp, 'class-reminder', '*|CDTAE|*']
+])('stops a template with a misspelt tag', (target, name, subject) => {
+  expect(() =>
+    renderEmail({ ...loadEmail(name), subject }, { target })
+  ).toThrow(/totl|CDTAE/);
 });
 
 it('keeps Outlook comments, media queries and dark mode, inlines the rest', () => {

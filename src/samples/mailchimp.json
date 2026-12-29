@@ -1,0 +1,16 @@
+{
+  "data": {
+    "FNAME": "Anna",
+    "CDATE": "Thursday, March 11",
+    "CTIME": "10:30 AM"
+  },
+  "variants": {
+    "no-name": {
+      "FNAME": ""
+    },
+    "long-text": {
+      "FNAME": "Alexandra-Victoria-Wilhelmina",
+      "CDATE": "Wednesday, September 23, 2026"
+    }
+  }
+}

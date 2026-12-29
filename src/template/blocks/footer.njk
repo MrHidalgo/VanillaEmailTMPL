@@ -3,7 +3,8 @@
 [#
   footer: { reason?, marketing: true | false, shared? }
   marketing: false → no unsubscribe link (receipts, password resets).
-  Address and socials come from theme.json.
+  Address and socials come from theme.json, for Mailchimp the address is the
+  one of the audience. Never editable: nobody can delete the unsubscribe link.
 #]
 [% macro footer(props = {}) %]
 [% call layout.section({ name: 'footer', shared: props.shared, bg: 'page', pt: 28 }) %]
@@ -17,10 +18,11 @@
 [% if props.reason %]
 [[ ui.text({ value: props.reason, mod: 'muted', small: true }) ]]
 [% endif %]
-[[ ui.text({ value: '© ' + vars.year + ' ' + theme.brand.address, mod: 'muted', small: true }) ]]
+[[ ui.text({ value: '© ' + vars.year + ' ' + (vars.address or theme.brand.address), mod: 'muted', small: true }) ]]
 [% if props.marketing !== false %]
 [[ layout.spacer(14) ]]
 <p class="c-text c-text--small d-muted"><a class="c-link--muted d-muted" href="[[ vars.unsubscribeUrl ]]" target="_blank">Unsubscribe</a> &nbsp;&nbsp; <a class="c-link--muted d-muted" href="[[ vars.preferencesUrl ]]" target="_blank">Preferences</a> &nbsp;&nbsp; <a class="c-link--muted d-muted" href="[[ vars.browserUrl ]]" target="_blank">View in browser</a></p>
 [% endif %]
+[[ vars.badge ]]
 [% endcall %]
 [% endmacro %]

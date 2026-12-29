@@ -5,6 +5,7 @@ export default {
   // 'html'     static emails filled with sample data, no tags at all
   // 'server'   templates with neutral {{ }} / {% %} tags for any backend
   // 'klaviyo'  Klaviyo's own tags, split into blocks
+  // 'mailchimp'  ZIP archives with merge tags and editable areas
   target: 'html',
 
   // Language of the emails, for screen readers and hyphenation.

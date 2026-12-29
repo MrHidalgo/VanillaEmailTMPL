@@ -26,7 +26,7 @@ try {
   );
 
   const cases = targetNames.flatMap((name) =>
-    listEmails(name).flatMap((email) =>
+    listEmails(getTarget(name)).flatMap((email) =>
       [undefined, ...email.variants].map((variant) => ({
         target: getTarget(name),
         email,

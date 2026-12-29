@@ -13,6 +13,7 @@
 [% block content %]
 [[ header.header() ]]
 [[ hero.hero({
+  edit: 'hero',
   title: 'Pottery for the table you actually use',
   text: 'Thrown by hand, glazed in cobalt, and safe in the dishwasher.',
   image: {
@@ -23,12 +24,15 @@
   button: { value: 'Shop the collection', url: 'https://example.com/shop' }
 }) ]]
 [[ text.text({
+  edit: 'intro',
   paragraphs: [
     'Hi ' + vars.firstName + ',',
     'Thanks for joining us. We make a small range of cups, bowls and vases, and we fire a new batch every month. You will hear from us when one is ready.'
   ]
 }) ]]
 [[ coupon.coupon({
+  edit: 'coupon',
+  hideable: true,
   title: '10% off your first order',
   code: 'WELCOME10',
   note: 'Enter the code at checkout. Valid for 14 days.'
@@ -41,6 +45,7 @@
   ]
 }) ]]
 [[ features.features({
+  edit: 'features',
   items: [
     { title: 'Free shipping', text: 'On orders over $75 within the US.' },
     { title: 'Breakage cover', text: 'Arrived broken? We send a new one.' },
@@ -48,16 +53,21 @@
   ]
 }) ]]
 [[ media.media({
+  edit: 'story',
+  hideable: true,
   title: 'One glaze, mixed here',
   text: 'Every piece gets the same cobalt glaze, so a bowl bought next year still matches the mug you order today.',
   image: { src: 'bowl.png', alt: '' }
 }) ]]
 [[ testimonial.testimonial({
+  edit: 'review',
+  hideable: true,
   quote: '[ Verified customer review, up to 25 words ]',
   author: 'Customer name',
   bg: 'tint'
 }) ]]
 [[ cta.cta({
+  edit: 'range',
   title: 'See the full range',
   value: 'Browse all pottery',
   url: 'https://example.com/shop'

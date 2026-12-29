@@ -11,6 +11,7 @@
   },
   "width": 600,
   "gutter": 32,
+  "phoneGutter": 20,
   "breakpoint": 600,
   "colors": {
     "page": "#E9EDF2",
@@ -30,12 +31,15 @@
     "ink": "#F1F4F8",
     "muted": "#A9B3C2",
     "border": "#323C4B",
-    "link": "#9DB4FF"
+    "link": "#9DB4FF",
+    "button": "#8AA5FF",
+    "button-text": "#0D1118"
   },
   "fonts": {
     "heading": "Georgia, 'Times New Roman', serif",
     "body": "Arial, Helvetica, sans-serif",
     "outlook": "Arial, sans-serif",
+    "outlookHeading": "Georgia, serif",
     "url": ""
   }
 }

@@ -1,22 +1,33 @@
 [% import "utilities/layout.njk" as layout %]
 [% import "utilities/elements.njk" as ui %]
-[# steps: { title, items: [{ title, text }], bg? }. What happens next, in order. #]
+[#
+  steps: { title, items: [{ title, text }], bg?, edit?, hideable? }
+  What happens next, in order. With `edit` people can also add, copy and delete
+  a step (mc:repeatable); the number is editable for that reason.
+#]
 [% macro steps(props) %]
-[% call layout.section({ name: 'steps', bg: props.bg }) %]
-[[ ui.title({ value: props.title }) ]]
+[% set area = props.edit and props.edit + '_' %]
+[% call layout.section({ name: 'steps', bg: props.bg, hideable: props.hideable }) %]
+[[ ui.title({ value: props.title, edit: area and area + 'title' }) ]]
 [% for item in props.items %]
+[% set step = area and area + loop.index + '_' %]
+[% set repeat = zone('repeat', area and area + 'row') %]
+[% if repeat %]<div[[ repeat ]]>[% endif %]
+
 [[ layout.spacer(20) ]]
 <table role="presentation" class="c-table" width="100%" cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td width="56" align="left" valign="top" style="width:56px;">
-<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td class="c-step-number" width="40" height="40" align="center" valign="middle" bgcolor="[[ theme.colors.accent ]]" style="background-color:[[ theme.colors.accent ]];">[[ loop.index ]]</td></tr></table>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td[[ zone('edit', step and step + 'number') ]] class="c-step-number" width="40" height="40" align="center" valign="middle" bgcolor="[[ theme.colors.accent ]]" style="background-color:[[ theme.colors.accent ]];">[[ loop.index ]]</td></tr></table>
 </td>
 <td align="left" valign="top">
-[[ ui.text({ value: item.title, strong: true }) ]]
-[[ ui.text({ value: item.text, mod: 'muted' }) ]]
+[[ ui.text({ value: item.title, strong: true, edit: step and step + 'title' }) ]]
+[[ ui.text({ value: item.text, mod: 'muted', edit: step and step + 'text' }) ]]
 </td>
 </tr>
 </table>
+[% if repeat %]</div>[% endif %]
+
 [% endfor %]
 [% endcall %]
 [% endmacro %]
