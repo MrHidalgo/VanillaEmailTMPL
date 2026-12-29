@@ -1,8 +1,9 @@
 import { expect, it } from 'vitest';
 
 import { checkEmail, GMAIL_LIMIT } from '../lib/checks.js';
+import { getTarget } from '../lib/targets/index.js';
 
-const target = { platformTags: false };
+const target = getTarget('html');
 const email = { type: 'transactional' };
 const messages = (html, options = {}) =>
   checkEmail(html, { ...email, ...options }, target)
@@ -35,4 +36,37 @@ it('checks table balance separately for Outlook', () => {
   const html = '<!--[if mso]><table><tr><td><![endif]--><p>x</p>';
   expect(messages(html)).toContain('Unbalanced <table> for Outlook');
   expect(messages(html)).not.toContain('other clients');
+});
+
+const footer = '<a href="*|UNSUB|*">Unsubscribe</a>*|LIST:ADDRESSLINE|*';
+const mailchimp = (html, subject = '') =>
+  checkEmail(html, { ...email, subject, preheader: '' }, getTarget('mailchimp'))
+    .map(({ message }) => message)
+    .join('\n');
+
+it('accepts a correct Mailchimp template', () => {
+  const html = `<div mc:repeatable="a"><p mc:edit="b">*|IF:C|*x*|END:IF|*</p></div><!--*|IF:A|*--><p>x</p><!--*|END:IF|*-->`;
+  expect(mailchimp(html + footer)).toBe('');
+});
+
+it.each([
+  ['repeated names', '<p mc:edit="a"></p><p mc:edit="a"></p>', 'used twice'],
+  ['nested areas', '<div mc:edit="a"><p mc:edit="b"></p></div>', 'inside'],
+  ['a locked row', '<p mc:edit="a"><b mc:repeatable="b"></b></p>', 'repeated'],
+  ['two roles', '<p mc:repeatable="a" mc:hideable>x</p>', 'same element'],
+  ['a visible condition', '*|IF:A|*x*|END:IF|*', 'HTML comment'],
+  ['a long field name', '<p>*|VISIT_DATE_LONG|*</p>', 'over 10 characters'],
+  [
+    'an image wider than its column',
+    '<img mc:edit="a" src="a.png" alt="" width="240" style="max-width:552px">',
+    'max-width'
+  ]
+])('mailchimp reports %s', (_name, html, expected) => {
+  expect(mailchimp(html + footer)).toContain(expected);
+});
+
+it('mailchimp needs a locked unsubscribe link, an address, a plain subject', () => {
+  expect(mailchimp('<p>x</p>')).toMatch(/UNSUB[\s\S]*postal/);
+  expect(mailchimp(`<div mc:edit="a">${footer}</div>`)).toContain('deleted');
+  expect(mailchimp(footer, '*|IF:FNAME|*Hi*|END:IF|*')).toContain('subject');
 });
