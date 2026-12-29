@@ -5,7 +5,7 @@
   Two per row, one on phones.
 #]
 [% macro card(item) %]
-<a href="[[ item.url | attr ]]" target="_blank" style="text-decoration:none;">[[ ui.picture({ src: item.image, alt: item.imageAlt or item.title, width: 256, class: 'm-full' }) ]]</a>
+<a href="[[ item.url | attr ]]" target="_blank" style="text-decoration:none;">[[ ui.picture({ src: item.image, alt: item.imageAlt or item.title, width: 256, fluid: true }) ]]</a>
 [[ layout.spacer(14) ]]
 <p class="c-text c-text--strong"><a class="c-link--plain d-ink" href="[[ item.url | attr ]]" target="_blank">[[ item.title | rich ]]</a></p>
 <p class="c-text d-ink">[[ item.price | rich ]][% if item.oldPrice %] <span class="c-price-old d-muted">[[ item.oldPrice | rich ]]</span>[% endif %]</p>

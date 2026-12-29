@@ -28,7 +28,7 @@
 [[ ui.text({ value: 'Qty: ' + props.quantity, mod: 'muted', small: true }) ]]
 [% endif %]
 </td>
-<td valign="top" align="right" style="padding:16px 0;white-space:nowrap;">
+<td valign="top" align="right" nowrap style="padding:16px 0;white-space:nowrap;">
 [[ ui.text({ value: props.price, strong: true, align: 'right' }) ]]
 [% if props.oldPrice %]
 [[ tags.when(props.oldPriceWhen, '<p class="c-text c-text--small c-price-old d-muted" style="text-align:right;">' + (props.oldPrice | rich) + '</p>') ]]

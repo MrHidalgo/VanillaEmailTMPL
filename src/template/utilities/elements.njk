@@ -25,16 +25,18 @@
 [% endmacro %]
 
 [#
-  picture: { src, alt, width, class, phoneSrc?, edit? }
+  picture: { src, alt, width, fluid?, phoneSrc?, edit? }
   src       file in src/images/ or a full URL / platform tag
   width     display width in px; export the file at twice that size
+  fluid     true → shrinks with its column, also where <style> is dropped, and
+            takes the full width on phones. For anything over 200px
   phoneSrc  another crop for phones. Outlook on Windows never gets it
   edit      ignored with phoneSrc: people would replace only one of the two.
             The editor sets the width of the image to its inline max-width
 #]
 [% macro picture(props) %]
 [% set area = zone('edit', props.edit) if not props.phoneSrc else '' %]
-<img[[ area ]] class="c-image d-muted[% if props.phoneSrc %] m-hide[% endif %] [[ props.class or '' ]][% if area %] m-image[% endif %]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="[[ 'max-width' if area else 'width' ]]:[[ props.width ]]px;">
+<img[[ area ]] class="c-image d-muted[% if props.phoneSrc %] m-hide[% endif %][% if props.fluid or area %] m-image[% endif %]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="[% if props.fluid %]width:100%;max-width[% elif area %]max-width[% else %]width[% endif %]:[[ props.width ]]px;">
 [% if props.phoneSrc %]
 <!--[if !mso]><!-->
 <img class="c-image d-muted c-phone-only m-show" src="[[ image(props.phoneSrc) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]">
@@ -48,10 +50,12 @@
 [%- endmacro %]
 
 [# button: { value, url, mod: brand (default) | accent, align, edit?, wide? }
-   wide  true → full width on phones #]
+   wide   true → full width on phones
+   align  center | right. Left has no attribute: Outlook would put the next
+          text beside the button, it doesn't support `clear` #]
 [% macro button(props) %]
 [% set mod = props.mod or 'brand' %]
-<table role="presentation"[% if props.wide %] class="m-full"[% endif %] align="[[ props.align or 'left' ]]" cellpadding="0" cellspacing="0" border="0">
+<table role="presentation"[% if props.wide %] class="m-full"[% endif %][% if props.align and props.align != 'left' %] align="[[ props.align ]]"[% endif %] cellpadding="0" cellspacing="0" border="0">
 <tr>
 <td[[ zone('edit', props.edit) ]] class="c-btn c-btn--[[ mod ]][% if mod == 'brand' %] d-bg-button[% endif %]" align="center" bgcolor="[[ theme.colors[mod] ]]">
 <a class="c-btn__link c-btn__link--[[ mod ]][% if mod == 'brand' %] d-button-text[% endif %][% if props.wide %] m-block[% endif %]" href="[[ props.url | attr ]]" target="_blank">[[ props.value | rich ]]</a>

@@ -1,9 +1,12 @@
+import { likeOutlook, withoutStyles } from '../lib/clients.js';
+
+const CLIENTS = { gmail: withoutStyles, outlook: likeOutlook };
 const $ = (selector) => document.querySelector(selector);
 
 const frame = $('[data-frame]');
 const controls = $('[data-controls]');
 const errorBox = $('[data-error]');
-const { variant, width, dark, noimages } = controls.elements;
+const { variant, width, client, dark, noimages } = controls.elements;
 
 // The state lives in the URL, so it survives the reload after each edit.
 const params = new URLSearchParams(location.search);
@@ -21,9 +24,9 @@ function showError(message = '') {
   errorBox.hidden = !message;
 }
 
-/** Dark mode and blocked images are simulated in the markup. */
+/** Clients, dark mode and blocked images are simulated in the markup. */
 function simulate(html) {
-  let result = html.replace(
+  let result = (CLIENTS[client.value]?.(html) ?? html).replace(
     /@media \(prefers-color-scheme: dark\)/g,
     dark.checked ? '@media all' : '@media not all'
   );
@@ -85,6 +88,7 @@ async function init() {
     ? params.get('variant')
     : '';
   width.value = params.get('width') ?? '700';
+  client.value = params.get('client') ?? '';
   dark.checked = params.has('dark');
   noimages.checked = params.has('noimages');
   frame.style.width = `${width.value}px`;

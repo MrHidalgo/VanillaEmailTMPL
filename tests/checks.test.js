@@ -21,7 +21,15 @@ it.each([
   ['platform tags in static HTML', '<p>{{ name }}</p>', 'Platform tags'],
   ['printed undefined', '<p>undefined</p>', 'Empty value'],
   ['a text placeholder', '<p>[ Review, 25 words ]</p>', 'Placeholder text'],
-  ['flexbox', '<p style="display: flex">x</p>', 'flex/grid'],
+  ['flexbox', '<p style="display: flex">x</p>', 'display:flex'],
+  ['gap', '<p style="gap: 4px">x</p>', 'Outlook on Windows: gap'],
+  ['a broken style', '<p style="color red">x</p>', 'Broken style'],
+  ['a video', '<video src="a"></video>', '<video> element'],
+  [
+    'CSS that only Outlook lacks',
+    '<p style="background-image: url(a.png)">x</p>',
+    'Not supported in Outlook on Windows: background-image'
+  ],
   ['size', 'x'.repeat(GMAIL_LIMIT + 1), 'Gmail clips']
 ])('reports %s', (_name, html, expected) => {
   expect(messages(html)).toContain(expected);
@@ -69,4 +77,27 @@ it('mailchimp needs a locked unsubscribe link, an address, a plain subject', () 
   expect(mailchimp('<p>x</p>')).toMatch(/UNSUB[\s\S]*postal/);
   expect(mailchimp(`<div mc:edit="a">${footer}</div>`)).toContain('deleted');
   expect(mailchimp(footer, '*|IF:FNAME|*Hi*|END:IF|*')).toContain('subject');
+});
+
+it('allows improvements in <style> and known fallbacks', () => {
+  const html =
+    '<style>.a:hover { gap: 1px }</style><p style="border-radius: 4px">x</p>';
+  expect(messages(html)).toBe('');
+});
+
+it('reads the markup each client gets', () => {
+  const flex = '<p style="display: flex">x</p>';
+  const notForOutlook = `<!--[if !mso]><!-->${flex}<!--<![endif]-->`;
+  const onlyOutlook = '<!--[if mso]><p style="gap: 1px">x</p><![endif]-->';
+  expect(messages(notForOutlook)).not.toContain('Outlook on Windows');
+  expect(messages(onlyOutlook)).toContain('in Outlook on Windows: gap');
+});
+
+it('checks CSS around platform tags inside style', () => {
+  const html =
+    '<p style="{% if a == "b" %}gap: 1px;{% endif %}color: {{ c }}">x</p>';
+  const issues = checkEmail(html, email, getTarget('server'));
+  expect(issues.map(({ message }) => message).join()).toMatch(
+    /^Not supported in Gmail, Outlook on Windows: gap[^,]*(, [\w-]+)*$/
+  );
 });

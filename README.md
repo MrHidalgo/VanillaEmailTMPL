@@ -158,6 +158,7 @@ Mailchimp doesn't sync blocks between templates. After changing the header or fo
 - **Dark mode**: give every background a `d-bg-*` class and every text a `d-*` class. A class without a rule in `head.scss` stops the build. For a light-only brand, set both `color-scheme` meta tags and `:root` to `light only` and remove the dark rules.
 - **Phones**: `mpt` and `mpb` in `layout.section()` set smaller vertical padding, `wide: true` stretches a button.
 - **Buttons in dark mode** use `button` and `button-text` in `dark` in `theme.json`, so a dark button doesn't vanish.
+- **Large pictures** need `fluid: true` in `ui.picture()`, or they stretch the email where `<style>` is dropped.
 - **Pictures with detail** need their own crop for phones: `phoneSrc` in `ui.picture()`.
 - **Web fonts**: set `fonts.url` in `theme.json`, and `outlook` and `outlookHeading` for Outlook on Windows. Only some clients load them, mostly Apple Mail, so check the fallback size too.
 - **Text to be written** goes in spaced brackets: `[ Verified review, 25 words ]`. The build reports it.
@@ -165,6 +166,29 @@ Mailchimp doesn't sync blocks between templates. After changing the header or fo
 
 ## Checks
 
-The build fails on: more than 102 KB of HTML, images without `alt` or `width`, missing or WebP/SVG images, empty links, unbalanced tables, leftover or unsupported tags, and marketing emails without an unsubscribe link. It warns about placeholders, relative image paths and poorly supported CSS. `check:width` opens every email and variant in Chrome at 320–600 px.
+**`npm run build`** fails on:
 
-They don't replace a real send. Before handing off, test in Gmail, Apple Mail and classic Outlook for Windows.
+- HTML and CSS that Gmail, Apple Mail or Outlook don't support, by [caniemail.com](https://www.caniemail.com) data. Only the base of the email is checked, without `<style>`: rules in `head.scss` are improvements, and the email must work without them.
+- more than 102 KB of HTML, unbalanced tables, broken `style` attributes;
+- images without `alt` or `width`, missing or WebP/SVG images, empty links;
+- misspelt, leftover or foreign tags, and marketing emails without an unsubscribe link.
+
+It warns about placeholders and relative image paths.
+
+If an unsupported feature has a safe fallback, allow it in `email.config.js` and say why:
+
+```js
+allowedFeatures: { 'background-image': 'Outlook shows the solid colour under it' }
+```
+
+**`npm run check:width`** opens every email and variant in Chrome: at 320–600 px, the same without `<style>` (some Gmail accounts drop it), and in a rough copy of Outlook on Windows, where a block without its own table fills the window.
+
+**In the preview**, the Client menu shows the last two.
+
+### What still needs a real send
+
+- Outlook on Windows draws with Word. The copy shows a broken structure, not spacing.
+- Gmail and Outlook recolour emails in dark mode in their own way.
+- caniemail data is as fresh as the installed package: update it now and then.
+
+Before handing off, send a test to Gmail, Apple Mail and classic Outlook for Windows.
