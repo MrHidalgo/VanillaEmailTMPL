@@ -11,7 +11,7 @@
 [% set area = props.edit and props.edit + '_' %]
 [% if props.image %]
 [% call layout.section({ name: 'hero-image', py: 0, gutter: false }) %]
-[[ ui.picture({ src: props.image.src, phoneSrc: props.image.phoneSrc, alt: props.image.alt, edit: area and area + 'image', width: theme.width, class: 'm-full' }) ]]
+[[ ui.picture({ src: props.image.src, phoneSrc: props.image.phoneSrc, alt: props.image.alt, edit: area and area + 'image', width: theme.width, fluid: true }) ]]
 [% endcall %]
 [% endif %]
 [% call layout.section({ name: 'hero', bg: 'brand', py: 44, mpt: 32, mpb: 32 }) %]

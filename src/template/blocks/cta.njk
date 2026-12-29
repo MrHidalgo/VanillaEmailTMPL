@@ -10,7 +10,7 @@
 [% endif %]
 [[ ui.button({ value: props.value, url: props.url, mod: props.mod, wide: props.wide, edit: area and area + 'button' }) ]]
 [% if props.note %]
-<div style="clear:both;">[[ layout.spacer(14) ]]</div>
+[[ layout.spacer(14) ]]
 [[ ui.text({ value: props.note, mod: 'muted', small: true, edit: area and area + 'note' }) ]]
 [% endif %]
 [% endcall %]
