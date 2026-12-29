@@ -1,6 +1,6 @@
 # VanillaEmailTMPL
 
-Starter template for HTML emails: Nunjucks macros, SCSS that is inlined at build time, and a local preview. One source gives static HTML, templates for any backend, or blocks for Klaviyo.
+Starter template for HTML emails: Nunjucks macros, SCSS that is inlined at build time, and a local preview. One set of blocks gives static HTML, templates for any backend, blocks for Klaviyo or ZIPs for Mailchimp.
 
 ## Quick start
 
@@ -12,14 +12,15 @@ npm run dev      # preview with live reload
 npm run build    # dist/html/: static emails + images/
 ```
 
-| Script                           | Purpose                                                        |
-| :------------------------------- | :------------------------------------------------------------- |
-| `npm run build:server`           | Templates with neutral `{{ }}` tags in `dist/server/`          |
-| `npm run build:klaviyo`          | Full emails and separate blocks in `dist/klaviyo/`             |
-| `npm run dev:server`, `:klaviyo` | Preview another target                                         |
-| `npm run build -- --variants`    | Also export every sample data variant, for review              |
-| `npm run publish:mark`           | Remember the current blocks as the ones live in Klaviyo        |
-| `npm run check`                  | Lint, formatting, tests, all builds, width (the same as in CI) |
+| Script                                         | Purpose                                                        |
+| :--------------------------------------------- | :------------------------------------------------------------- |
+| `npm run build:server`                         | Templates with neutral `{{ }}` tags in `dist/server/`          |
+| `npm run build:klaviyo`                        | Full emails and separate blocks in `dist/klaviyo/`             |
+| `npm run build:mailchimp`                      | A ZIP per email in `dist/mailchimp/`                           |
+| `npm run dev:server`, `:klaviyo`, `:mailchimp` | Preview another target                                         |
+| `npm run build -- --variants`                  | Also export every sample data variant, for review              |
+| `npm run publish:mark`                         | Remember the current blocks as the ones live in Klaviyo        |
+| `npm run check`                                | Lint, formatting, tests, all builds, width (the same as in CI) |
 
 ## Which target
 
@@ -28,8 +29,9 @@ npm run build    # dist/html/: static emails + images/
 | Nothing, or "just HTML"              | `html`                           | Static emails with no tags         |
 | "Our own server", or not decided yet | `server`, and `html` as examples | Templates, images, `manifest.json` |
 | Klaviyo                              | `klaviyo`                        | Blocks to paste                    |
+| Mailchimp                            | `mailchimp`                      | ZIPs to import                     |
 
-Write emails with changing data once, with neutral tags. `html` fills them with the sample data, `server` keeps them, so the decision can wait. If the platform turns out to have its own syntax, add a file to `lib/targets/` and rename the tags in the emails; the blocks stay the same.
+If the platform isn't known yet, write emails with neutral tags: `html` fills them with the sample data, `server` keeps them, so the decision can wait. If it turns out to be Klaviyo or Mailchimp, only the tags in the emails change; the blocks stay the same.
 
 ## New project
 
@@ -47,7 +49,7 @@ email.config.js            target, language, image host, project variables
 src/
   theme.json               brand, colours, dark colours, fonts, sizes
   emails/<name>/           index.njk (blocks and copy) + data.json (subject, type)
-  samples/                 example data for the tags, with variants
+  samples/                 example data for the tags, one file per syntax
   images/                  PNG, JPG or GIF at 2x size
   styles/inline.scss       moved into style="" at build time (c-*)
   styles/head.scss         stays in <style>: phones (m-*), dark mode (d-*)
@@ -57,7 +59,7 @@ src/
     blocks/                header, hero, text, cta, coupon, product-grid,
                            product-list, summary, progress, steps, media,
                            features, testimonial, footer
-lib/                       render, inlining, checks, targets
+lib/                       render, inlining, checks, syntax/, targets/
 preview/                   preview UI
 published.<target>.json    hashes of the live blocks (created by publish:mark)
 ```
@@ -68,16 +70,31 @@ published.<target>.json    hashes of the live blocks (created by publish:mark)
 
 - `subject`, `preheader`: may contain tags.
 - `type`: `marketing` must have an unsubscribe link, `transactional` need not.
-- `targets` (optional), e.g. `["klaviyo"]`: skips the email for other targets.
-- `sample` (optional): file in `src/samples/`, `default` if omitted.
+- `syntax` (optional): whose tags the email is written with, see below.
+- `sample` (optional): file in `src/samples/`, by default named after the syntax.
 - `variants` (optional): cases from that file to preview and test: long names, one item, no discount.
 - `base` (optional): a variant the email is always sent for.
 
 A sample holds `data` and `variants`; a variant lists only what differs. Lists are replaced, not merged. `"image:mug.png"` points to `src/images/`. A tag that is missing from the sample stops the build, so the sample always documents the full data.
 
+## Syntaxes stay apart
+
+| `syntax`    | Tags                         | Built for           |
+| :---------- | :--------------------------- | :------------------ |
+| none        | Only `vars.*`                | Every target        |
+| `neutral`   | `{{ order.number }}`         | `server`, `html`    |
+| `klaviyo`   | `{{ event.x\|default:'y' }}` | `klaviyo`, `html`   |
+| `mailchimp` | `*\|FNAME\|*`                | `mailchimp`, `html` |
+
+An email never gets into a target that can't read its tags, and tags of another platform stop the build. Each syntax is one file in `lib/syntax/`, each target one file in `lib/targets/`; nothing else knows about them. To add a platform:
+
+1. `lib/syntax/<name>.js`: what a tag looks like and how to fill it. Skip this if the platform uses one of the syntaxes above.
+2. `lib/targets/<name>.js`: `vars`, the export format and the platform's own checks.
+3. Register both in the `index.js` next to them and add `src/samples/<name>.json`.
+
 ## Template tags
 
-Build-time tags are `[[ value ]]`, `[% block %]` and `[# comment #]`, because `{{ }}` and `{% %}` belong to the email platform and are exported untouched.
+Build-time tags are `[[ value ]]`, `[% block %]` and `[# comment #]`. Everything else belongs to the email platform and is exported untouched.
 
 ```njk
 [[ cta.cta({ value: 'View your order', url: '{{ links.order }}' }) ]]
@@ -86,18 +103,18 @@ Build-time tags are `[[ value ]]`, `[% block %]` and `[# comment #]`, because `{
 
 Values that differ between targets have neutral names. Add your own in `email.config.js` → `vars`. An unknown name stops the build.
 
-| Template              | `html`             | `server`                    | `klaviyo`                           |
-| :-------------------- | :----------------- | :-------------------------- | :---------------------------------- |
-| `vars.firstName`      | `there`            | `{{ customer.first_name }}` | `{{ first_name\|default:'there' }}` |
-| `vars.unsubscribeUrl` | `#unsubscribe`     | `{{ links.unsubscribe }}`   | `{% unsubscribe_link %}`            |
-| `vars.preferencesUrl` | `#preferences`     | `{{ links.preferences }}`   | `{% manage_preferences_link %}`     |
-| `vars.browserUrl`     | `#view-in-browser` | `{{ links.browser }}`       | `{% web_view_link %}`               |
-| `vars.year`           | Year of the build  | `{{ year }}`                | `{% today "%Y" %}`                  |
+| Template              | `html`             | `server`                    | `klaviyo`                           | `mailchimp`              |
+| :-------------------- | :----------------- | :-------------------------- | :---------------------------------- | :----------------------- |
+| `vars.firstName`      | `there`            | `{{ customer.first_name }}` | `{{ first_name\|default:'there' }}` | `*\|FNAME\|*` or `there` |
+| `vars.unsubscribeUrl` | `#unsubscribe`     | `{{ links.unsubscribe }}`   | `{% unsubscribe_link %}`            | `*\|UNSUB\|*`            |
+| `vars.preferencesUrl` | `#preferences`     | `{{ links.preferences }}`   | `{% manage_preferences_link %}`     | `*\|UPDATE_PROFILE\|*`   |
+| `vars.browserUrl`     | `#view-in-browser` | `{{ links.browser }}`       | `{% web_view_link %}`               | `*\|ARCHIVE\|*`          |
+| `vars.year`           | Year of the build  | `{{ year }}`                | `{% today "%Y" %}`                  | `*\|CURRENT_YEAR\|*`     |
 
 ## Handing over to a backend
 
 1. Set `imageBaseUrl`, run `npm run build:server` and upload `dist/server/images/`.
-2. The server renders `dist/server/<email>.html` with data shaped like `src/samples/default.json`. Subjects and preheaders are in `manifest.json`.
+2. The server renders `dist/server/<email>.html` with data shaped like `src/samples/neutral.json`. Subjects and preheaders are in `manifest.json`.
 
 Only the syntax shared by Jinja2, Django, Twig, Nunjucks and Liquid is allowed, and the build checks it: `{{ a.b }}`, `{% if a.b == "x" %} … {% else %} … {% endif %}`, `{% for item in a.list %} … {% endfor %}`. No filters, so the server passes ready-made prices and dates.
 
@@ -118,12 +135,31 @@ A universal block has `shared: true` in `layout.section()`. The build stops if i
 
 The local preview only imitates Klaviyo. Check its own preview before going live.
 
+## Mailchimp
+
+1. `npm run build:mailchimp`
+2. **Email templates → Code your own → Import ZIP**, choose `dist/mailchimp/<email>.zip`. The images come with it.
+3. Create the audience fields listed in `src/samples/mailchimp.json`, names up to 10 characters. Use the **Text** type for dates: the field holds "Thursday, March 11".
+4. Copy the subject and preview text from `manifest.json`.
+
+What people can change in the editor is set with props:
+
+- `edit: 'hero'` makes the texts, buttons and images of a block editable (`mc:edit`). The prefix must be unique in the email. Without it the block is locked.
+- `steps` with `edit` also lets them add, copy and delete a step (`mc:repeatable`).
+- `hideable: true` lets them switch the block off (`mc:hideable`).
+
+Keep blocks made of audience fields locked, and don't rename an area once its template is in use: campaigns lose the text in it. Other targets ignore these props.
+
+Mailchimp doesn't sync blocks between templates. After changing the header or footer, build and import the ZIPs again.
+
 ## Rules that save time
 
 - **Outlook on Windows** ignores rounded corners and phone images, and shows straight corners and the desktop picture instead.
 - **Dark mode**: give every background a `d-bg-*` class and every text a `d-*` class. A class without a rule in `head.scss` stops the build. For a light-only brand, set both `color-scheme` meta tags and `:root` to `light only` and remove the dark rules.
+- **Phones**: `mpt` and `mpb` in `layout.section()` set smaller vertical padding, `wide: true` stretches a button.
+- **Buttons in dark mode** use `button` and `button-text` in `dark` in `theme.json`, so a dark button doesn't vanish.
 - **Pictures with detail** need their own crop for phones: `phoneSrc` in `ui.picture()`.
-- **Web fonts**: set `fonts.url` in `theme.json`. Only some clients load them, mostly Apple Mail, so check the fallback size too.
+- **Web fonts**: set `fonts.url` in `theme.json`, and `outlook` and `outlookHeading` for Outlook on Windows. Only some clients load them, mostly Apple Mail, so check the fallback size too.
 - **Text to be written** goes in spaced brackets: `[ Verified review, 25 words ]`. The build reports it.
 - **Ukrainian copy**: non-breaking spaces after short words and numbers are added by the build.
 
