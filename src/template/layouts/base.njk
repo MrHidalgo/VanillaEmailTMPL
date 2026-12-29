@@ -11,14 +11,14 @@
 [#
   "styles" is the only part of <head> that goes to a platform's block editor:
   it must be the first block of every email there.
-  Outlook on Windows: 96 DPI keeps the size of images; the font rule stops it
+  Outlook on Windows: 96 DPI keeps the size of images; the font rules stop it
   from replacing a web font with Times New Roman.
 #]
 <!-- block: styles shared -->
 <!--[if mso]>
 <xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml>
 [% if theme.fonts.url %]
-<style>h1, h2, h3, p, a, td { font-family: [[ theme.fonts.outlook ]] !important; }</style>
+<style>p, a, td, div { font-family: [[ theme.fonts.outlook ]] !important; } h1, h2, h3, .mso-heading { font-family: [[ theme.fonts.outlookHeading ]] !important; }</style>
 [% endif %]
 <![endif]-->
 [% if theme.fonts.url %]

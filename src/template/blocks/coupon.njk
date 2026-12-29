@@ -1,16 +1,17 @@
 [% import "utilities/layout.njk" as layout %]
 [% import "utilities/elements.njk" as ui %]
-[# coupon: { title, code, note? } #]
+[# coupon: { title, code, note?, edit?, hideable? } #]
 [% macro coupon(props) %]
-[% call layout.section({ name: 'coupon', bg: 'accent' }) %]
-[[ ui.title({ value: props.title, mod: 'on-accent' }) ]]
+[% set area = props.edit and props.edit + '_' %]
+[% call layout.section({ name: 'coupon', bg: 'accent', hideable: props.hideable }) %]
+[[ ui.title({ value: props.title, mod: 'on-accent', edit: area and area + 'title' }) ]]
 [[ layout.spacer(18) ]]
 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
-<tr><td class="c-coupon m-code" align="center" style="padding:12px 24px;">[[ props.code | rich ]]</td></tr>
+<tr><td[[ zone('edit', area and area + 'code') ]] class="c-coupon m-code" align="center" style="padding:12px 24px;">[[ props.code | rich ]]</td></tr>
 </table>
 [% if props.note %]
 [[ layout.spacer(14) ]]
-[[ ui.text({ value: props.note, mod: 'on-accent', small: true }) ]]
+[[ ui.text({ value: props.note, mod: 'on-accent', small: true, edit: area and area + 'note' }) ]]
 [% endif %]
 [% endcall %]
 [% endmacro %]

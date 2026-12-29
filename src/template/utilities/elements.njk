@@ -1,25 +1,40 @@
-[# Small elements shared by the blocks. #]
+[#
+  Small elements shared by the blocks.
 
-[# title: { value, level: 1–3, size: xl | l | s, align, mod: on-brand } #]
+  `edit` names an area people can change in the platform's editor (Mailchimp).
+  It must be unique in the email; without it the element is locked. Other
+  targets ignore it. Don't rename an area once its template is in use: the
+  campaigns lose the text in it.
+#]
+
+[# title: { value, level: 1–3, size: xl | l | s, align, mod: on-brand, edit? } #]
 [% macro title(props) %]
 [% set tag = 'h' + (props.level or 2) %]
 [% set size = props.size or 'l' %]
-<[[ tag ]] class="c-title c-title--[[ size ]][% if size == 'xl' %] m-title[% endif %][% if props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</[[ tag ]]>
-[% endmacro %]
-
-[# text: { value, mod: muted | on-brand | on-accent, small, strong, align } #]
-[% macro text(props) %]
-<p class="c-text[% if props.mod == 'muted' %] c-text--muted d-muted[% elif props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %][% if props.small %] c-text--small[% endif %][% if props.strong %] c-text--strong[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</p>
+<[[ tag ]][[ zone('edit', props.edit) ]] class="c-title c-title--[[ size ]][% if size == 'xl' %] m-title[% endif %][% if props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</[[ tag ]]>
 [% endmacro %]
 
 [#
-  picture: { src, alt, width, class, phoneSrc? }
+  text: { value, mod: muted | on-brand | on-accent, small, strong, align, edit? }
+  An editable one is a <div>: the editor puts its own <p> inside.
+#]
+[% macro text(props) %]
+[% set area = zone('edit', props.edit) %]
+[% set tag = 'div' if area else 'p' %]
+<[[ tag ]][[ area ]] class="c-text[% if props.mod == 'muted' %] c-text--muted d-muted[% elif props.mod == 'on-brand' %] c-text--on-brand[% elif props.mod != 'on-accent' %] d-ink[% endif %][% if props.small %] c-text--small[% endif %][% if props.strong %] c-text--strong[% endif %]" style="text-align:[[ props.align or 'left' ]];">[[ props.value | rich ]]</[[ tag ]]>
+[% endmacro %]
+
+[#
+  picture: { src, alt, width, class, phoneSrc?, edit? }
   src       file in src/images/ or a full URL / platform tag
   width     display width in px; export the file at twice that size
   phoneSrc  another crop for phones. Outlook on Windows never gets it
+  edit      ignored with phoneSrc: people would replace only one of the two.
+            The editor sets the width of the image to its inline max-width
 #]
 [% macro picture(props) %]
-<img class="c-image d-muted[% if props.phoneSrc %] m-hide[% endif %] [[ props.class or '' ]]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="width:[[ props.width ]]px;">
+[% set area = zone('edit', props.edit) if not props.phoneSrc else '' %]
+<img[[ area ]] class="c-image d-muted[% if props.phoneSrc %] m-hide[% endif %] [[ props.class or '' ]][% if area %] m-image[% endif %]" src="[[ image(props.src) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]" style="[[ 'max-width' if area else 'width' ]]:[[ props.width ]]px;">
 [% if props.phoneSrc %]
 <!--[if !mso]><!-->
 <img class="c-image d-muted c-phone-only m-show" src="[[ image(props.phoneSrc) | attr ]]" width="[[ props.width ]]" alt="[[ (props.alt or '') | attr ]]">
@@ -32,13 +47,14 @@
 <span class="c-nowrap">[[ value ]]</span>
 [%- endmacro %]
 
-[# button: { value, url, mod: brand (default) | accent, align } #]
+[# button: { value, url, mod: brand (default) | accent, align, edit?, wide? }
+   wide  true → full width on phones #]
 [% macro button(props) %]
 [% set mod = props.mod or 'brand' %]
-<table role="presentation" align="[[ props.align or 'left' ]]" cellpadding="0" cellspacing="0" border="0">
+<table role="presentation"[% if props.wide %] class="m-full"[% endif %] align="[[ props.align or 'left' ]]" cellpadding="0" cellspacing="0" border="0">
 <tr>
-<td class="c-btn c-btn--[[ mod ]]" align="center" bgcolor="[[ theme.colors[mod] ]]">
-<a class="c-btn__link c-btn__link--[[ mod ]]" href="[[ props.url | attr ]]" target="_blank">[[ props.value | rich ]]</a>
+<td[[ zone('edit', props.edit) ]] class="c-btn c-btn--[[ mod ]][% if mod == 'brand' %] d-bg-button[% endif %]" align="center" bgcolor="[[ theme.colors[mod] ]]">
+<a class="c-btn__link c-btn__link--[[ mod ]][% if mod == 'brand' %] d-button-text[% endif %][% if props.wide %] m-block[% endif %]" href="[[ props.url | attr ]]" target="_blank">[[ props.value | rich ]]</a>
 </td>
 </tr>
 </table>

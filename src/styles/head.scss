@@ -23,14 +23,25 @@ a[x-apple-data-detectors] {
 
 @media only screen and (max-width: #{t.$breakpoint}) {
   .m-gutter {
-    padding-left: 20px !important;
-    padding-right: 20px !important;
+    padding-left: t.$phone-gutter !important;
+    padding-right: t.$phone-gutter !important;
   }
 
-  // 20px minus half of COLUMN_GAP (utilities/layout.njk).
+  // The phone gutter minus half of COLUMN_GAP (utilities/layout.njk).
   .m-gutter-columns {
-    padding-left: 8px !important;
-    padding-right: 8px !important;
+    padding-left: (t.$phone-gutter - 12px) !important;
+    padding-right: (t.$phone-gutter - 12px) !important;
+  }
+
+  // mpt and mpb in layout.section().
+  @each $size in (0, 16, 24, 32, 40) {
+    .m-pt-#{$size} {
+      padding-top: #{$size}px !important;
+    }
+
+    .m-pb-#{$size} {
+      padding-bottom: #{$size}px !important;
+    }
   }
 
   .m-title {
@@ -42,10 +53,20 @@ a[x-apple-data-detectors] {
     width: 100% !important;
   }
 
+  .m-block {
+    display: block !important;
+  }
+
+  .m-image {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
   .m-stack {
     display: block !important;
     width: 100% !important;
     max-width: 100% !important;
+    box-sizing: border-box !important;
   }
 
   .m-media-text {
@@ -72,8 +93,8 @@ a[x-apple-data-detectors] {
 }
 
 // Every name must be in `dark` in theme.json.
-$dark-backgrounds: ('page', 'surface', 'tint');
-$dark-texts: ('ink', 'muted', 'link');
+$dark-backgrounds: ('page', 'surface', 'tint', 'button');
+$dark-texts: ('ink', 'muted', 'link', 'button-text');
 
 @mixin dark-backgrounds($prefix: '') {
   @each $name in $dark-backgrounds {

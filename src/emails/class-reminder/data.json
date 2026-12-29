@@ -1,0 +1,7 @@
+{
+  "subject": "Your pottery class: *|CDATE|*",
+  "preheader": "Starts at *|CTIME|*. Two things to do before you come.",
+  "type": "transactional",
+  "syntax": "mailchimp",
+  "variants": ["long-text"]
+}

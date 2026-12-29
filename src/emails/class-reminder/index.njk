@@ -1,0 +1,39 @@
+[#
+  Written with Mailchimp's merge tags ("syntax" in data.json). The html target
+  fills them with the sample data.
+#]
+[% extends "layouts/base.njk" %]
+[% import "blocks/header.njk" as header %]
+[% import "blocks/text.njk" as text %]
+[% import "blocks/steps.njk" as steps %]
+[% import "blocks/cta.njk" as cta %]
+[% import "blocks/footer.njk" as footer %]
+
+[% block content %]
+[[ header.header() ]]
+[# Made of audience fields, so it has no `edit`: nobody can delete a tag. #]
+[[ text.text({
+  title: 'See you on *|CDATE|*',
+  level: 1,
+  paragraphs: ['Your class starts at *|CTIME|* in the studio.'],
+  pt: 16
+}) ]]
+[[ steps.steps({
+  edit: 'prepare',
+  title: 'Before you come',
+  bg: 'tint',
+  items: [
+    { title: 'Wear something old', text: 'Clay washes out, glaze does not always.' },
+    { title: 'Trim your nails', text: 'Long ones leave marks on the wheel.' }
+  ]
+}) ]]
+[[ cta.cta({
+  edit: 'directions',
+  title: 'Finding us',
+  value: 'Get directions',
+  url: 'https://example.com/studio',
+  note: 'Need another day? Reply to this email.',
+  wide: true
+}) ]]
+[[ footer.footer({ reason: 'You are receiving this because you booked a class.' }) ]]
+[% endblock %]
